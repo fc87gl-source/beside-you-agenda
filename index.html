@@ -684,7 +684,7 @@ phone.addEventListener('click',async e=>{
   if(pn){const i=+pn.dataset.pan;
     await point(pn,!useHand());
     const q=toPx(inset(panQuads[i],.04));
-    openWindow(q,pn.querySelector('h3').textContent,pn.querySelector('h3 img').getAttribute('src').slice(4,-4),`<div class="pan-copy">${pn.innerHTML}</div>`);return}
+    openWindow(q,pn.querySelector('h3').textContent,pn.querySelector('h3 img').getAttribute('src').slice(4,-4),`<div class="pan-copy">${pn.innerHTML.replace(/ style="display: none;"/g,'')}</div>`);return}
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.hot==='Asistent vocal'){talk();point(b,true);return}
   await point(b,!useHand());

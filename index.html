@@ -362,7 +362,7 @@ function layoutRing(){
   const cards=[...document.querySelectorAll('.m3')],n=cards.length;if(!n)return;
   const R=37,st=2*Math.PI/n;let best=0,bz=-1e9;
   cards.forEach((c,i)=>{const a=i*st-ringA,x=R*Math.sin(a),z=R*Math.cos(a)-R*.1,y=-5+3.2*Math.cos(a);
-    const rot=(Math.cos(a)>=0?a:a+Math.PI)*.85, f=(Math.cos(a)+1)/2, sc=.5+.78*Math.pow(f,1.6);
+    const rot=Math.asin(Math.sin(a))*.85, f=(Math.cos(a)+1)/2, sc=.5+.78*Math.pow(f,1.6);
     c.style.transform=`translate3d(${x}cqw,${y}cqw,${z}cqw) rotateY(${rot}rad) scale(${sc.toFixed(3)})`;
     c.style.opacity=(.88+.12*f).toFixed(3);c.style.zIndex=Math.round(f*100);
     c.tabIndex=Math.cos(a)>.95?0:-1;if(z>bz){bz=z;best=i}});

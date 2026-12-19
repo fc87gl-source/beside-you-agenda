@@ -292,10 +292,10 @@ label.t{display:flex;gap:8px;align-items:center;font-size:15px;color:#c8dcef}
 /* agenda cards like the SCENTRIQUE card: the picture whole, the name straight on it */
 .card:not(.exact){justify-content:center;gap:.4cqw;background:linear-gradient(#0c367266,#041c4488)}
 .card:not(.exact) img,.card:not(.exact) .ini{position:static;inset:auto;width:auto;height:auto;max-width:98%;max-height:76%;object-fit:contain;border-radius:1.2cqw;filter:drop-shadow(0 0 1.4cqw #2fa8ffaa)}
-.card.active:not(.exact) img{max-height:62%;max-width:86%;filter:drop-shadow(0 0 2cqw #ffbf4daa)}
+.card.active:not(.exact) img{max-height:58%;max-width:86%;filter:drop-shadow(0 0 2cqw #ffbf4daa)}
 .card:not(.exact) b{background:none!important;padding:0 .4cqw;font-size:2.7cqw;text-shadow:0 0 .5cqw #000,0 0 .9cqw #000,0 0 1.4cqw #39b6ff}
-.card.active:not(.exact) small{background:none!important;padding:0;font-size:2.4cqw}
-.card.active:not(.exact) b{background:none!important;font:700 3.9cqw "Playfair Display",serif;color:#fff3d6;text-shadow:0 0 .6cqw #000,0 0 1.4cqw #ffb93ccc}
+.card.active:not(.exact) small{background:none!important;padding:0;font-size:2cqw;line-height:1}
+.card.active:not(.exact) b{background:none!important;line-height:1.05;font:700 3.6cqw "Playfair Display",serif;color:#fff3d6;text-shadow:0 0 .6cqw #000,0 0 1.4cqw #ffb93ccc}
 .m3 span{background:none!important;text-shadow:0 0 .5cqw #000,0 0 .9cqw #000,0 0 1.4cqw #39b6ff}
 #fly .tile>b{background:none!important;text-shadow:0 0 .6cqw #000,0 0 1cqw #000,0 0 1.6cqw #39b6ff}
 </style>
@@ -426,8 +426,8 @@ const agendas={
   P('goals','goal',['Obiective','Planul zilei','Sarcini','Statistici']);
   P('goals','savings',['Obiective','Venituri','Calculator','Statistici']);
   P('goals','sport',['Obiective','Sănătate','Calendar','Statistici']);
-  {const SUB={beside:'beside-you',scentrique:'scentrique',taxi:'taximetrie',nomad:'nomad-web',pers:'agenda-personala',car:'masina-mea',health:'sanatate',home:'casa',habits:'obiceiuri',mood:'jurnal-emotii',budget:'bugete',proj:'proiectele-mele',team:'echipa',docs:'acte-de-drum',trip2:'vacanta-de-vara',books:'carti',bills:'facturi',contracts:'contracte'};
-   for(const cid in agendas)for(const g of agendas[cid])if(SUB[g.id]&&!g.img)g.img=`img/ag/sub-${SUB[g.id]}.png`}
+  {const SUB={beside:'beside-you',scentrique:'scentrique',taxi:'taximetrie',nomad:'nomad-web',pers:'agenda-personala',car:'masina-mea',health:'sanatate',home:'casa',shop:'CUMP',shop2:'CUMP',habits:'obiceiuri',mood:'jurnal-emotii',budget:'bugete',proj:'proiectele-mele',team:'echipa',docs:'acte-de-drum',trip2:'vacanta-de-vara',books:'carti',bills:'facturi',contracts:'contracte'};
+   for(const cid in agendas)for(const g of agendas[cid])if(SUB[g.id]&&!g.img)g.img=SUB[g.id]==='CUMP'?'img/ag/cumparaturi.png':`img/ag/sub-${SUB[g.id]}.png`}
 
   agendas.family.push(Object.assign(A('pets','Animale','art-family'),{img:'img/v3/animale.webp',mods:['Animale','Calendar','Cheltuieli','Notițe']}));
   agendas.goals.push(Object.assign(A('study','Studii','cat-goals'),{img:'img/v3/studii.webp',mods:['Studii','Calendar','Sarcini','Obiective','Notițe']}));

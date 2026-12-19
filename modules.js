@@ -245,6 +245,7 @@
     },
     today(id) { const a = db.ag[id]; if (!a) return null; const d = today(); return { tasks: a.tasks.filter(t => !t.done && (!t.d || t.d <= d)), events: a.events.filter(e => e.d === d) }; },
     lowStock(id, lim = 12) { const inv = db.inv[id]; return inv ? Object.values(inv.products).filter(p => p.qty <= lim) : []; },
+    save: () => save(),
     inv: id => db.inv[id], A, money, pct, reset() { try { localStorage.removeItem(KEY) } catch { } location.reload(); },
   };
 })();

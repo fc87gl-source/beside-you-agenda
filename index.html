@@ -90,13 +90,26 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-rad
 .modpick legend{padding:0 .4em;color:#9fe0ff}
 .modpick label{display:flex;align-items:center;gap:.3em;font-size:.85em;line-height:1.1}
 .modpick img{width:1.6em;height:1.6em}
-.modpick input[type=checkbox]{all:revert;width:1.05em;height:1.05em;min-width:0;padding:0;margin:0;accent-color:#3cf;flex:none}
+#fly .modpick input[type=checkbox],.modpick input[type=checkbox]{all:revert;flex:none!important;min-height:0!important;width:1.05em;height:1.05em;min-width:0;padding:0;margin:0;accent-color:#3cf;flex:none}
+#fly .agform input[name=name],#fly .agform input[name=desc],#fly .agform select[name=tpl],#fly .agform select[name=cat]{flex:1 1 100%}
 .micbox{text-align:center}
 .mic{width:3.4em;height:3.4em;border-radius:50%;font-size:1.6em;border:2px solid #6cf;background:radial-gradient(circle,#1b3c7a,#06122c);color:#fff;box-shadow:0 0 18px #3af;cursor:pointer}
 .mic.on{animation:micp 1s infinite;border-color:#ff4fd8;box-shadow:0 0 26px #ff4fd8}
 @keyframes micp{50%{transform:scale(1.08)}}
 .srch button{background:none;border:0;color:#e8f6ff;font:inherit;text-align:left;padding:0;cursor:pointer;text-decoration:underline dotted}
 [hidden]{display:none!important}
+.ini{display:grid;place-items:center;width:62%;aspect-ratio:1;margin:auto;border-radius:22%;font-weight:800;font-size:5cqw;color:#e8fbff;background:radial-gradient(circle at 35% 30%,#2d6fd1,#0a1b44 70%);box-shadow:0 0 12px #39f,inset 0 0 0 2px #7fe1ff;text-shadow:0 0 8px #6cf}
+.card .ini{width:52%;font-size:4.2cqw}
+.icpick,.fpick{border:1px solid rgba(120,200,255,.35);border-radius:.8em;padding:.5em;margin:.4em 0}
+.icpick legend,.fpick legend{padding:0 .4em;color:#9fe0ff}
+.icprev{width:4.2em;height:4.2em;margin:0 auto .3em}.icprev img{width:100%;height:100%;object-fit:contain}.icprev .ini{width:100%;font-size:1.4em}
+.icgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:.3em;max-height:11em;overflow:auto;padding:.2em}
+.icb{background:rgba(10,30,70,.5);border:1px solid rgba(120,200,255,.25);border-radius:.6em;padding:.15em;cursor:pointer}.icb img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
+.icb.on{border-color:#ffd25a;box-shadow:0 0 10px #ffd25a}.icb.sm{width:2.6em;display:inline-block;vertical-align:middle}
+.frow{display:grid;grid-template-columns:1fr 7.5em 2em;gap:.3em;margin:.25em 0}.frow button,.mlist .x{background:none;border:1px solid rgba(255,120,150,.5);color:#ffb3c4;border-radius:.5em;cursor:pointer}
+.lb{display:flex;flex-direction:column;font-size:.85em;color:#9fe0ff;gap:.15em}
+.soon{color:#ffd25a;font-weight:700}.thumb{height:2.4em;border-radius:.3em;vertical-align:middle}.wish{font-style:italic;background:rgba(60,120,255,.15);border-left:3px solid #6cf;padding:.5em;border-radius:.4em}
+.mlist li span small{display:block;opacity:.85}.mlist li button:not(.x){margin-top:.25em}
 /* hand */
 #hand{position:absolute;width:26%;pointer-events:none;opacity:0;transform-origin:2% 22%;transform:rotate(34deg) scale(1);
   transition:left .6s cubic-bezier(.4,.1,.2,1),top .6s cubic-bezier(.4,.1,.2,1),opacity .3s,transform .18s;z-index:9;filter:drop-shadow(0 0 2cqw #2a9cff88)}
@@ -168,6 +181,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-rad
 #fs{position:absolute;right:2%;bottom:.4%;font-size:2.1cqw;color:#9fc6e8;opacity:.85;padding:1cqw}
 #toast{position:absolute;left:50%;top:15%;transform:translateX(-50%);background:#071a38e6;border:1px solid #2f8fd8;border-radius:10px;padding:1.5cqw 3cqw;font-size:2.8cqw;opacity:0;transition:opacity .3s;z-index:10;pointer-events:none;white-space:nowrap}
 #toast.on{opacity:1}
+#toast.act{pointer-events:auto}#toast button{margin-left:2cqw;background:#0b3a7a;color:#fff;border:1px solid #6cf;border-radius:8px;padding:.6cqw 2cqw;font:inherit}
 /* side notes */
 aside{max-width:420px;flex:1 1 300px}
 aside h1{font:700 32px/1.1 "Playfair Display",serif;margin:8px 0 12px;color:#fff1cf}
@@ -212,7 +226,9 @@ label.t{display:flex;gap:8px;align-items:center;font-size:15px;color:#c8dcef}
     <label class="t"><input type="checkbox" id="snd" checked> Sunete</label>
   </aside>
 </main>
+<script src="i18n.js"></script>
 <script src="modules.js"></script>
+<script src="extra.js"></script>
 <script>
 {
 const S=691,H=1536;
@@ -259,6 +275,19 @@ const agendas={
   goals:[A('goal','Obiectivele mele','cat-goals'),A('savings','Economii','art-coins'),A('sport','Sport','art-lotus')],
   family:[A('fam','Agenda familiei','art-family'),A('kids','Copiii','art-calendar'),A('famtrip','Ieșiri','art-plane')],
 };
+{const P=(cid,id,mods,extra)=>{const g=agendas[cid].find(x=>x.id===id);if(g)Object.assign(g,{mods},extra||{})};
+  P('personal','pers',['Calendar','Sarcini','Liste','Notițe','Jurnal','Memorie','Obiective','Planul zilei','Abonamente','Seif','Rezumatul săptămânii','Toate modulele']);
+  P('personal','health',['Sănătate','Calendar','Sarcini','Notițe','Memorie']);
+  P('personal','home',['Casă','Abonamente','Liste','Sarcini','Notițe']);
+  P('personal','shop',['Liste','Rețete','Cheltuieli','Notițe']);
+  P('wellbeing','wb',['Sănătate','Jurnal','Obiective','Notițe']);
+  P('family','fam',['Aniversări','Evenimente','Calendar','Liste','Notițe']);
+  P('family','kids',['Studii','Calendar','Sarcini','Aniversări','Notițe']);
+  P('family','famtrip',['Evenimente','Calendar','Liste','Cheltuieli']);
+  P('lists','shop2',['Liste','Rețete','Cheltuieli']);
+  agendas.family.push(Object.assign(A('pets','Animale','art-family'),{img:'img/v3/animale.webp',mods:['Animale','Calendar','Cheltuieli','Notițe']}));
+  agendas.goals.push(Object.assign(A('study','Studii','cat-goals'),{img:'img/v3/studii.webp',mods:['Studii','Calendar','Sarcini','Obiective','Notițe']}));
+}
 const bizMods=[['inventory','Stocuri'],['purchase','Achiziții'],['sale','Vânzări'],['clients','Clienți'],['suppliers','Furnizori'],
   ['profit','Profit și marjă'],['compare','Comparații'],['reports','Rapoarte PDF'],['notes','Note'],['stats','Statistici']];
 const perMods=[['calendar','Calendar'],['tasks','Sarcini'],['img:cat-lists','Liste'],['notes','Notițe'],['img:cat-journal','Jurnal'],
@@ -274,6 +303,7 @@ const TEMPL={'Business comercial':['Stocuri','Achiziții','Vânzări','Clienți'
   'Proiect':['Sarcini','Calendar','Obiective','Notițe','Ore lucrate','Rapoarte PDF'],
   'Personalizată':[]};
 const ALLMODS=['Calendar','Sarcini','Liste','Notițe','Jurnal','Memorie','Obiective','Planul zilei','Favorite','Calculator','Venituri','Cheltuieli','Program','Ore lucrate','Profit','Stocuri','Achiziții','Vânzări','Clienți','Furnizori','Profit și marjă','Comparații','Rapoarte PDF','Note','Statistici'];
+ALLMODS.push(...BX.NAMES);
 const MONEY=['Venituri','Cheltuieli','Profit','Stocuri','Achiziții','Vânzări','Profit și marjă','Comparații'];
 const NEEDS={'Profit':['Venituri','Cheltuieli'],'Profit și marjă':['Vânzări','Achiziții'],'Vânzări':['Stocuri'],'Achiziții':['Stocuri'],'Comparații':['Venituri']};
 const CATART={business:'art-beside',personal:'art-calendar',wellbeing:'art-lotus',auto:'art-car',finance:'art-coins',projects:'cat-projects',travel:'art-plane',journal:'art-journal',lists:'art-lists',documents:'cat-documents',goals:'cat-goals',family:'art-family'};
@@ -307,8 +337,8 @@ function renderRow(){
   document.getElementById('row').innerHTML=offs.map(o=>{
     const g=at(o), slot=cardSlots[o+1];
     if(o===0&&g.id==='scentrique')return `<button type="button" class="card active exact" data-act="open" style="${pct(slot)}" aria-label="Deschide SCENTRIQUE"><img src="img/scentrique-active.png" alt=""></button>`;
-    if(o===0)return `<button type="button" class="card active" data-act="open" style="${pct(slot)}"><img src="img/${g.art}.png" alt=""><small>AGENDA ACTIVĂ —</small><b class="${g.name.length>11?'long':''}">${esc(g.name)}</b></button>`;
-    return `<button type="button" class="card" data-step="${o}" style="${pct(slot)}"><img src="img/${g.art}.png" alt=""><b class="${g.name.length>9?'sm':''}">${esc(g.name)}</b></button>`;
+    if(o===0)return `<button type="button" class="card active" data-act="open" style="${pct(slot)}">${BX.iconHtml(g)}<small>AGENDA ACTIVĂ —</small><b class="${g.name.length>11?'long':''}">${esc(g.name)}</b></button>`;
+    return `<button type="button" class="card" data-step="${o}" style="${pct(slot)}">${BX.iconHtml(g)}<b class="${g.name.length>9?'sm':''}">${esc(g.name)}</b></button>`;
   }).join('');
   const mods=at(0).mods&&at(0).mods.length?at(0).mods.map(l=>['x',l]):cid==='business'&&at(0).id==='scentrique'?bizMods:
     cid==='business'?[['sale','Venituri'],['purchase','Cheltuieli'],['calendar','Program'],['day','Ore lucrate'],['compare','Comparații'],['profit','Profit'],['stats','Statistici'],['reports','Rapoarte PDF'],['notes','Note'],['tasks','Sarcini']]:perMods;
@@ -325,6 +355,7 @@ const NEO={'Calendar':'calendar','Program':'calendar','Sarcini':'flag','Liste':'
 const IC={'Calendar':'calendar','Program':'program','Sarcini':'sarcini','Liste':'liste','Notițe':'notite','Note':'notite','Jurnal':'jurnal','Memorie':'memorie','Obiective':'obiective','Planul zilei':'planul-zilei','Favorite':'favorite','Toate modulele':'toate-modulele','Calculator':'calculator',
  'Stocuri':'stocuri','Achiziții':'achizitii','Vânzări':'vanzari','Clienți':'clienti','Furnizori':'furnizori','Profit și marjă':'profit','Comparații':'comparatii','Rapoarte PDF':'rapoarte','Statistici':'statistici',
  'Venituri':'venituri','Cheltuieli':'cheltuieli','Ore lucrate':'ore-lucrate','Profit':'profit'};
+Object.assign(IC,{'Sănătate':'sanatate','Casă':'casa','Abonamente':'abonamente','Animale':'animale','Studii':'studii','Evenimente':'evenimente','Rețete':'retete','Aniversări':'aniversari','Seif':'seif','Rezumatul săptămânii':'rezumat-sapt','Rubricile mele':'rubrici'});
 let ringA=0,ringFront=0,ringAnim=null;
 function layoutRing(){
   const cards=[...document.querySelectorAll('.m3')],n=cards.length;if(!n)return;
@@ -423,7 +454,7 @@ async function walkTo(i){
   for(let s2=0;s2<Math.abs(d);s2++){sel=(sel+Math.sign(d)+n)%n;placeCats();sfx.tick();await wait(140)}
   catsBox.classList.remove('fast');swapRow();
 }
-const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1600)};
+const toast=(t,undo)=>{const e=document.getElementById('toast');e.textContent=t;if(undo){const b=document.createElement('button');b.type='button';b.textContent=(window.t?window.t('Anulează'):'Anulează');b.onclick=ev=>{ev.stopPropagation();undo();e.classList.remove('on','act')};e.append(' ',b);e.classList.add('act')}else e.classList.remove('act');e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on','act'),undo?5000:1600)};
 const useHand=()=>document.getElementById('handTap').checked;
 function setCat(i){sel=(i+cats.length)%cats.length;placeCats();swapRow()}
 function swapRow(){const r=document.getElementById('row');r.classList.add('fade');setTimeout(()=>{renderRow();r.classList.remove('fade')},220)}
@@ -473,9 +504,9 @@ function openHeader(which,el){
   if(which==='Agendele mele'){
     const body='<div class="chips"><button type="button" data-new class="mbtn">+ Creează agendă nouă</button></div><input class="minput" data-filter placeholder="Caută o agendă…" aria-label="Caută o agendă">'+cats.map(([id,name],ci)=>`<div data-grp><p style="margin:0"><b>${esc(name)}</b></p><div class="chips">${agendas[id].map((a,ai)=>`<button type="button" data-goto="${ci}:${ai}">${esc(a.name)}</button>`).join('')}</div></div>`).join('');
     return openWindow(q,'Agendele mele','ic-agende',body,'bg-lab');}
-  if(which==='Setări')return openWindow(q,'Setări','ic-setari',`<label><input type="checkbox" data-sync="snd" ${soundOn()?'checked':''}> Sunete</label><label><input type="checkbox" data-sync="handTap" ${useHand()?'checked':''}> Mânuța la atingere</label><p>Temă: <b>Cyber</b> · Limba: <b>Română</b></p><p class="note">Tema Warm și alte limbi vin mai târziu.</p>`,'bg-chip2');
+  if(which==='Setări')return openWindow(q,'Setări','ic-setari',`<label><input type="checkbox" data-sync="snd" ${soundOn()?'checked':''}> Sunete</label><label><input type="checkbox" data-sync="handTap" ${useHand()?'checked':''}> Mânuța la atingere</label><label class="lb">Limba<select data-lang aria-label="Limba">${LANGS.map(l=>`<option value="${l}" ${l===getLang()?'selected':''} data-noi18n>${LANG_NAMES[l]}</option>`).join('')}</select></label><p>Temă: Cyber</p><p class="note">Tema Warm vine mai târziu.</p>`,'bg-chip2');
   if(which==='Notificări')return openWindow(q,'Notificări','ic-notificari','<ul class="list">'+BY.lowStock('scentrique').map(p=>`<li>Stoc ${esc(p.name)}: doar ${p.qty} buc.<small>azi</small></li>`).join('')+'<li class="g">Raport lunar de trimis<small>vineri</small></li><li>Service mașină<small>12 ian.</small></li></ul>','bg-core');
-  if(which==='Meniu')return openWindow(q,'Meniu','ic-meniu','<div class="chips"><button type="button" data-h="Agendele mele">Agendele mele</button><button type="button" data-h="Notificări">Notificări</button><button type="button" data-h="Setări">Setări</button><button type="button" data-h="Asistent vocal">Asistent vocal</button><button type="button" data-h="Căutare">Căutare</button><button type="button" data-h="Rezumatul zilei">Rezumatul zilei</button><button type="button" data-home>∞ Acasă</button></div>','bg-neural');
+  if(which==='Meniu')return openWindow(q,'Meniu','ic-meniu','<div class="chips"><button type="button" data-h="Agendele mele">Agendele mele</button><button type="button" data-h="Notificări">Notificări</button><button type="button" data-h="Setări">Setări</button><button type="button" data-h="Asistent vocal">Asistent vocal</button><button type="button" data-h="Căutare">Căutare</button><button type="button" data-h="Rezumatul zilei">Rezumatul zilei</button><button type="button" data-open="Rezumatul săptămânii">Rezumatul săptămânii</button><button type="button" data-home>∞ Acasă</button><button type="button" data-h="Setări">🌐 <span>Limba</span></button></div>','bg-neural');
   if(which==='Căutare')return openWindow(q,'Căutare','ic-cautare','<form class="mform" data-form="gsearch"><input name="q" placeholder="Caută în toate agendele (și fără diacritice)" aria-label="Caută"><button type="submit" class="mbtn">Caută</button></form><div data-results></div>','bg-circuit');
   if(which==='Rezumatul zilei')return openWindow(q,'Rezumatul zilei','ic-rezumat',daySummary(),'bg-core');
   if(which==='Asistent vocal')return openWindow(q,'Asistent vocal','ic-asistent','<div class="micbox"><button type="button" class="mic" data-mic aria-label="Vorbește">🎙</button><p data-heard class="note">Apasă microfonul și spune, de exemplu: „Andrei, deschide Jurnalul meu” sau „caută Lattafa”.</p><div class="chips" data-micact hidden><button type="button" data-micok class="mbtn">Confirmă</button><button type="button" data-micno>Anulează</button></div></div><p>Sau alege o comandă:</p><div class="chips"><button type="button" data-v="scentrique">„Deschide SCENTRIQUE”</button><button type="button" data-v="journal">„Deschide Jurnalul meu”</button><button type="button" data-v="taxi">„Arată Taximetrie”</button></div>','bg-brain');
@@ -512,13 +543,18 @@ const scent={
   'Statistici':'<div class="bars"><div><img src="img/bar-violet.png" alt="" style="height:40%"><i>Iul</i></div><div><img src="img/bar-violet.png" alt="" style="height:55%"><i>Aug</i></div><div><img src="img/bar-violet.png" alt="" style="height:70%"><i>Oct</i></div><div><img src="img/bar-gold.png" alt="" style="height:90%"><i>Dec</i></div></div>'};
 let curMod=null;
 const curAg=()=>agendas[cats[sel][0]][act[cats[sel][0]]];
-const modBody=name=>{curMod=name;return BY.has(name)?BY.screen(name,curAg()):`<p>Pagina <b>${esc(name)}</b> a agendei <b>${esc(curAg().name)}</b>.</p>`};
-const rerenderMod=()=>{if(!curMod)return;const b=fly.querySelector('.body'),st=b.scrollTop;b.innerHTML=BY.screen(curMod,curAg());b.scrollTop=st};
+const allAg=()=>Object.values(agendas).flat();
+const asyncFill=name=>{const g=curAg();BX.screen(name,g,allAg()).then(h=>{if(curMod===name){const b=fly.querySelector('.body');if(b){const st=b.scrollTop;b.innerHTML=h;b.scrollTop=st;window.applyI18n&&applyI18n(b)}}})};
+const modBody=name=>{curMod=name;if(name==='Toate modulele')return `<div class="chips">${ALLMODS.map(m=>`<button type="button" data-open="${esc(m)}">${esc(m)}</button>`).join('')}</div>`;if(BX.has(name)){setTimeout(()=>asyncFill(name));return '<p class="note">…</p>'}return BY.has(name)?BY.screen(name,curAg()):`<p>Pagina <b>${esc(name)}</b> a agendei <b>${esc(curAg().name)}</b>.</p>`};
+const rerenderMod=()=>{if(!curMod)return;if(BX.has(curMod))return asyncFill(curMod);if(curMod==='Toate modulele')return;const b=fly.querySelector('.body'),st=b.scrollTop;b.innerHTML=BY.screen(curMod,curAg());b.scrollTop=st};
 fly.addEventListener('submit',e=>{const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();
+  if(f.dataset.form.startsWith('x:')||f.dataset.form.startsWith('vault:')){BX.submit(f,curAg(),rerenderMod,toast);return}
   if(f.dataset.form==='gsearch'){const q=new FormData(f).get('q').trim(),out=f.parentElement.querySelector('[data-results]');out.innerHTML=q?globalSearch(q):'';return}
   if(f.dataset.form==='newag'){const fd=new FormData(f),v=Object.fromEntries(fd);if(!v.name.trim()){toast('Scrie numele agendei');f.name.focus();return}
     if(!v.cat){toast('Alege categoria');return}
-    const id='u'+Date.now().toString(36),g=A(id,v.name.trim(),CATART[v.cat]||'art-calendar');Object.assign(g,{custom:true,cat:v.cat,desc:v.desc||'',tpl:v.tpl,mods:fd.getAll('mod'),cur:v.cur||''});
+    const id='u'+Date.now().toString(36),g=A(id,v.name.trim(),CATART[v.cat]||'art-calendar');Object.assign(g,{custom:true,cat:v.cat,desc:v.desc||'',tpl:v.tpl,mods:fd.getAll('mod'),cur:v.cur||'',fields:BX.readFields(f)});
+    if(v.icon&&v.icon.startsWith('v2:'))g.img=BX.icSrc(v.icon.slice(3));else g.ini=v.icon&&v.icon.startsWith('ini:')?v.icon.slice(4):BX.initials(g.name);
+    if(g.fields.length)g.mods.unshift('Rubricile mele');if(!g.mods.length)g.mods=['Calendar','Sarcini','Notițe','Liste'];
     agendas[v.cat].push(g);saveCustom();toast('Agenda '+g.name+' a fost creată');
     const ci=cats.findIndex(c=>c[0]===v.cat);closeWindow().then(()=>goTo(v.cat,id));sfx.tick&&sfx.tick();return}
   sfx.tick&&sfx.tick();BY.submit(f,curAg(),rerenderMod,toast)});
@@ -573,8 +609,10 @@ function newAgForm(){
   <select name="cat" aria-label="Categoria"><option value="">Categoria *</option>${cats.map(([id,n])=>opt(n,id)).join('')}</select>
   <input name="desc" placeholder="Descriere (opțional)" aria-label="Descriere">
   <select name="tpl" aria-label="Șablon" data-tplsel>${Object.keys(TEMPL).map(k=>opt('Șablon: '+k,k)).join('')}</select>
-  <fieldset class="modpick"><legend>Module</legend>${ALLMODS.map(m=>`<label><input type="checkbox" name="mod" value="${esc(m)}"><img src="img/ic-${IC[m]||'toate-modulele'}.png" alt="">${esc(m)}</label>`).join('')}</fieldset>
+  <fieldset class="modpick"><legend>Module</legend>${ALLMODS.filter(m=>m!=='Rubricile mele').map(m=>`<label><input type="checkbox" name="mod" value="${esc(m)}"><img src="img/ic-${IC[m]||'toate-modulele'}.png" alt="">${esc(m)}</label>`).join('')}</fieldset>
   <select name="cur" aria-label="Moneda" data-cur hidden>${['GBP £','EUR €','RON lei','USD $'].map(c=>opt(c)).join('')}</select>
+  ${BX.fieldsBlock()}
+  ${BX.iconPicker()}
   <p class="note" data-dep></p>
   <button type="submit" class="mbtn">Creează agenda</button></form>`}
 function syncAgForm(f,fromTpl){
@@ -585,6 +623,13 @@ function syncAgForm(f,fromTpl){
   f.querySelector('[data-dep]').textContent=added.length?'Am bifat și: '+added.join(', ')+' (sunt necesare).':'';
   f.querySelector('[data-cur]').hidden=![...on].some(m=>MONEY.includes(m));
 }
+fly.addEventListener('input',e=>{const f=e.target.closest('form.agform');if(f)BX.pickerEvent(e,f)});
+fly.addEventListener('change',e=>{if(e.target.matches('[data-lang]')){setLang(e.target.value);renderRow&&renderRow();placeCats&&placeCats()}});
+fly.addEventListener('click',e=>{const t=e.target.closest('[data-icpick],[data-icini],[data-icgen],[data-fadd],[data-frm]');if(!t)return;const f=t.closest('form.agform');if(!f)return;
+  if(t.dataset.fadd!=null){f.querySelector('[data-frows]').insertAdjacentHTML('beforeend',BX.fieldRow());f.querySelector('[data-frows] .frow:last-child input').focus();return}
+  if(t.dataset.frm!=null){t.closest('.frow').remove();return}
+  BX.pickerClick(t,f)});
+fly.addEventListener('click',e=>{const t=e.target.closest('[data-xdel],[data-xshop],[data-xwish],[data-copywish],[data-vlock],[data-vshow],[data-vdel]');if(t)BX.click(t,curAg(),rerenderMod,toast)});
 fly.addEventListener('change',e=>{const f=e.target.closest('form.agform');if(f)syncAgForm(f,e.target.name==='tpl')});
 fly.addEventListener('input',e=>{if(e.target.matches('[data-filter]')){const q=norm(e.target.value);fly.querySelectorAll('[data-grp]').forEach(g=>{let any=false;g.querySelectorAll('[data-goto]').forEach(b=>{const ok=!q||norm(b.textContent+' '+g.textContent).includes(q);b.hidden=!ok;any||=ok});g.hidden=!any})}});
 const norm=x=>String(x).toLowerCase().normalize('NFD').replace(/\p{Mark}/gu,'');
@@ -606,22 +651,22 @@ async function goHome(){if(flyFrom)await closeWindow();await goTo('business','sc
 // real voice (Web Speech API), with confirmation before acting
 let micCmd=null,rec=null;
 function parseCmd(txt){
-  let t=norm(txt).replace(/^(andrei|andrey)[ ,]*/,'').trim();
-  let m=t.match(/^(cauta|gaseste)\s+(.+)/);
+  let t=norm(txt).replace(/^(andrei|andrey|andrej)[ ,]*/,'').trim();
+  let m=t.match(/^(cauta|gaseste|search|find|suche|finde|cherche|trouve|cerca|trova|busca|procura)\s+(.+)/);
   if(m)return {label:'Caut „'+m[2]+'”',run:()=>{openHeader('Căutare',document.querySelector('[data-hot="Meniu"]'));setTimeout(()=>{const f=fly.querySelector('form[data-form=gsearch]');f.q.value=m[2];f.requestSubmit()},700)}};
-  m=t.match(/^(deschide|arata|du-ma la|mergi la|afiseaza)\s+(.+)/);const what=m?m[2]:t;
-  if(/acasa/.test(what))return {label:'Merg Acasă',run:goHome};
+  m=t.match(/^(deschide|arata|du-ma la|mergi la|afiseaza|open|show|go to|offne|zeige|geh zu|ouvre|montre|va a|apri|mostra|vai a|abre|muestra|ve a|mostra|vai para)\s+(.+)/);const what=m?m[2]:t;
+  if(/acasa|home|startseite|accueil|inicio/.test(what))return {label:'Merg Acasă',run:goHome};
   if(/rezumat/.test(what))return {label:'Deschid Rezumatul zilei',run:()=>openHeader('Rezumatul zilei',document.querySelector('[data-hot="Meniu"]'))};
-  for(const [cid] of cats)for(const a of agendas[cid])if(what.includes(norm(a.name))||norm(a.name).includes(what))return {label:'Deschid agenda '+a.name,run:()=>goTo(cid,a.id)};
-  for(const [cid,cn] of cats)if(what.includes(norm(cn)))return {label:'Deschid categoria '+cn,run:()=>goTo(cid,agendas[cid][0].id)};
-  for(const mo of ALLMODS)if(what.includes(norm(mo))){return {label:'Deschid '+mo,run:async()=>{const b=document.querySelector(`.m3[data-mod="${mo}"]`);if(b){await point(b);b.click()}else toast(mo+' nu e în agenda activă')}}}
+  for(const [cid] of cats)for(const a of agendas[cid])if(trAll(a.name).some(x=>what.includes(norm(x)))||norm(a.name).includes(what))return {label:'Deschid agenda '+a.name,run:()=>goTo(cid,a.id)};
+  for(const [cid,cn] of cats)if(trAll(cn).some(x=>what.includes(norm(x))))return {label:'Deschid categoria '+cn,run:()=>goTo(cid,agendas[cid][0].id)};
+  for(const mo of ALLMODS)if(trAll(mo).some(x=>what.includes(norm(x)))){return {label:'Deschid '+mo,run:async()=>{const b=document.querySelector(`.m3[data-mod="${mo}"]`);if(b){await point(b);b.click()}else toast(mo+' nu e în agenda activă')}}}
   return null;
 }
 function listen(){
   const box=fly.querySelector('[data-heard]'),act=fly.querySelector('[data-micact]'),SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){box.textContent='Browserul acesta nu are recunoaștere vocală. Pe iPhone merge în Safari, pe Android în Chrome.';return}
   if(rec){rec.stop();return}
-  rec=new SR();rec.lang='ro-RO';rec.interimResults=true;rec.maxAlternatives=1;
+  rec=new SR();rec.lang=speechLang();rec.interimResults=true;rec.maxAlternatives=1;
   fly.querySelector('[data-mic]').classList.add('on');box.textContent='Te ascult…';act.hidden=true;sfx.zap&&sfx.zap();
   rec.onresult=e=>{const r=[...e.results].map(x=>x[0].transcript).join(' ');box.textContent='„'+r+'”';
     if(e.results[e.results.length-1].isFinal){const c=parseCmd(r);micCmd=c;box.textContent='„'+r+'”'+(c?' → '+c.label+'?':' → Nu am înțeles comanda. Încearcă din nou.');act.hidden=!c}};

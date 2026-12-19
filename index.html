@@ -494,8 +494,13 @@ function renderPanels(cid,g){
        pan('Calendar','mod-calendar',`<ul class="list">${[...d.events].sort((x,y)=>(x.d+x.time).localeCompare(y.d+y.time)).slice(0,3).map((e,i)=>`<li class="${i==2?'g':''}">${esc(e.t)}<small>${esc(e.time)}</small></li>`).join('')||'<li>Niciun eveniment</li>'}</ul>`)];
   }
   document.getElementById('pans').innerHTML=p.map((h,i)=>`<section class="pan" data-pan="${i}" tabindex="0" role="button">${h.replace('img/img-lists.png','img/cat-lists.png')}</section>`).join('');
-  layoutPanels();
+  layoutPanels();requestAnimationFrame(fitPanels);
 }
+// keep whole rows only: hide the last rows that would be cut at the bottom of a side panel
+function fitPanels(){document.querySelectorAll('.pan').forEach(pn=>{let guard=12;
+  while(pn.scrollHeight>pn.clientHeight+1&&guard--){const kv=[...pn.querySelectorAll('.kv>*')].filter(r=>r.style.display!=='none');if(kv.length>3){kv.slice(-3).forEach(r=>r.style.display='none');continue}
+    const rows=[...pn.querySelectorAll('li,p:not(:first-of-type)')].filter(r=>r.style.display!=='none');const last=rows[rows.length-1];if(!last)break;last.style.display='none'}})}
+addEventListener('resize',()=>setTimeout(fitPanels,150));document.fonts&&document.fonts.ready.then(()=>setTimeout(fitPanels,50));
 // hotspots in header + arrows
 const hots=[['Acasă',[250,15,445,165]],['Meniu',[22,102,79,159]],['Setări',[83,102,140,159]],['Notificări',[551,102,611,159]],['Agendele mele',[613,102,671,159]],['Asistent vocal',[136,171,558,253]],
   ['prev',[0,680,100,764]],['next',[650,686,691,766]]];

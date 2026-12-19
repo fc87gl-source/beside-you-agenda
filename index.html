@@ -278,6 +278,26 @@ label.t{display:flex;gap:8px;align-items:center;font-size:15px;color:#c8dcef}
 @keyframes mq{0%,12%{transform:translateX(0)}88%,100%{transform:translateX(var(--mx,0))}}
 .cat>span{max-width:94%;font-size:4.2cqw!important}
 .cat.sel>span{font-size:4.9cqw!important}
+
+/* holographic side screens: see-through glass, glowing edges, corner brackets, scanlines */
+.pan{background:linear-gradient(140deg,#3aa0ff30 0%,#0b347455 50%,#041c4470 100%),repeating-linear-gradient(#ffffff00 0 .45cqw,#8fe6ff10 .45cqw .6cqw)!important;
+  border:.28cqw solid #8fe6ffdd!important;backdrop-filter:blur(3px) saturate(1.3);-webkit-backdrop-filter:blur(3px) saturate(1.3)}
+.pan::before{left:0;right:0;top:0;bottom:0;height:auto;border-radius:1.6cqw;background:
+  linear-gradient(#bff6ff,#bff6ff) left top/14% .5cqw no-repeat,linear-gradient(#bff6ff,#bff6ff) left top/.5cqw 22% no-repeat,
+  linear-gradient(#bff6ff,#bff6ff) right top/14% .5cqw no-repeat,linear-gradient(#bff6ff,#bff6ff) right top/.5cqw 22% no-repeat,
+  linear-gradient(#bff6ff,#bff6ff) left bottom/14% .5cqw no-repeat,linear-gradient(#bff6ff,#bff6ff) left bottom/.5cqw 22% no-repeat,
+  linear-gradient(#bff6ff,#bff6ff) right bottom/14% .5cqw no-repeat,linear-gradient(#bff6ff,#bff6ff) right bottom/.5cqw 22% no-repeat;
+  filter:drop-shadow(0 0 .8cqw #39c8ff);opacity:.9}
+.pan h3{text-shadow:0 0 .6cqw #000,0 0 1.4cqw #39b6ff}
+/* agenda cards like the SCENTRIQUE card: the picture whole, the name straight on it */
+.card:not(.exact){justify-content:center;gap:.4cqw;background:linear-gradient(#0c367266,#041c4488)}
+.card:not(.exact) img,.card:not(.exact) .ini{position:static;inset:auto;width:auto;height:auto;max-width:98%;max-height:76%;object-fit:contain;border-radius:1.2cqw;filter:drop-shadow(0 0 1.4cqw #2fa8ffaa)}
+.card.active:not(.exact) img{max-height:55%;max-width:80%;filter:drop-shadow(0 0 2cqw #ffbf4daa)}
+.card:not(.exact) b{background:none!important;padding:0 .4cqw;font-size:2.7cqw;text-shadow:0 0 .5cqw #000,0 0 .9cqw #000,0 0 1.4cqw #39b6ff}
+.card.active:not(.exact) small{background:none!important;padding:0;font-size:2.4cqw}
+.card.active:not(.exact) b{background:none!important;font:700 3.9cqw "Playfair Display",serif;color:#fff3d6;text-shadow:0 0 .6cqw #000,0 0 1.4cqw #ffb93ccc}
+.m3 span{background:none!important;text-shadow:0 0 .5cqw #000,0 0 .9cqw #000,0 0 1.4cqw #39b6ff}
+#fly .tile>b{background:none!important;text-shadow:0 0 .6cqw #000,0 0 1cqw #000,0 0 1.6cqw #39b6ff}
 </style>
 </head>
 <body>
@@ -377,6 +397,38 @@ const agendas={
   P('family','kids',['Studii','Calendar','Sarcini','Aniversări','Notițe']);
   P('family','famtrip',['Evenimente','Calendar','Liste','Cheltuieli']);
   P('lists','shop2',['Liste','Rețete','Cheltuieli']);
+  P('personal','pers',['Calendar','Sarcini','Planul zilei','Notițe','Liste','Obiective','Memorie','Abonamente','Seif']);
+  P('business','beside',['Calendar','Sarcini','Clienți','Venituri','Cheltuieli','Notițe','Rapoarte PDF']);
+  P('business','taxi',['Ore lucrate','Venituri','Cheltuieli','Profit','Calendar','Statistici']);
+  P('business','nomad',['Sarcini','Calendar','Clienți','Venituri','Notițe','Rapoarte PDF']);
+  P('wellbeing','habits',['Obiective','Planul zilei','Calendar','Statistici']);
+  P('wellbeing','mood',['Jurnal','Memorie','Notițe']);
+  P('auto','car',['Calendar','Cheltuieli','Sarcini','Notițe']);
+  P('auto','car2',['Calendar','Cheltuieli','Notițe']);
+  P('auto','fuel',['Cheltuieli','Statistici','Notițe']);
+  P('finance','fin',['Venituri','Cheltuieli','Abonamente','Comparații','Statistici','Calculator','Rapoarte PDF']);
+  P('finance','budget',['Cheltuieli','Venituri','Comparații','Calculator']);
+  P('finance','save',['Obiective','Venituri','Statistici','Calculator']);
+  P('projects','proj',['Sarcini','Calendar','Obiective','Notițe','Rapoarte PDF']);
+  P('projects','ideas',['Notițe','Memorie','Favorite']);
+  P('projects','team',['Sarcini','Calendar','Notițe']);
+  P('travel','trip',['Calendar','Liste','Cheltuieli','Notițe','Favorite']);
+  P('travel','docs',['Seif','Calendar','Notițe']);
+  P('travel','trip2',['Calendar','Liste','Cheltuieli','Notițe']);
+  P('journal','jour',['Jurnal','Memorie','Favorite']);
+  P('journal','notes',['Notițe','Favorite']);
+  P('journal','ideas2',['Notițe','Memorie','Favorite']);
+  P('lists','lists',['Liste','Notițe']);
+  P('lists','books',['Liste','Notițe','Favorite']);
+  P('documents','docs2',['Seif','Calendar','Notițe']);
+  P('documents','bills',['Cheltuieli','Abonamente','Calendar']);
+  P('documents','contracts',['Seif','Calendar','Notițe']);
+  P('goals','goal',['Obiective','Planul zilei','Sarcini','Statistici']);
+  P('goals','savings',['Obiective','Venituri','Calculator','Statistici']);
+  P('goals','sport',['Obiective','Sănătate','Calendar','Statistici']);
+  {const SUB={beside:'beside-you',scentrique:'scentrique',taxi:'taximetrie',nomad:'nomad-web',pers:'agenda-personala',car:'masina-mea',health:'sanatate',home:'casa',shop:'alimentari',shop2:'alimentari',habits:'obiceiuri',mood:'jurnal-emotii',budget:'bugete',proj:'proiectele-mele',team:'echipa',docs:'acte-de-drum',trip2:'vacanta-de-vara',books:'carti',bills:'facturi',contracts:'contracte'};
+   for(const cid in agendas)for(const g of agendas[cid])if(SUB[g.id]&&!g.img)g.img=`img/ag/sub-${SUB[g.id]}.png`}
+
   agendas.family.push(Object.assign(A('pets','Animale','art-family'),{img:'img/v3/animale.webp',mods:['Animale','Calendar','Cheltuieli','Notițe']}));
   agendas.goals.push(Object.assign(A('study','Studii','cat-goals'),{img:'img/v3/studii.webp',mods:['Studii','Calendar','Sarcini','Obiective','Notițe']}));
 }
@@ -437,7 +489,7 @@ function renderRow(){
   document.getElementById('mods').innerHTML='<img class="tube" src="img/tube-band.webp" alt=""><i class="orbit" style="transform:translate3d(0,5.6cqw,-6.3cqw) rotateX(90deg)"></i><i class="orbit b" style="transform:translate3d(0,-14cqw,-6.3cqw) rotateX(90deg)"></i>'+mods.map(([k,l],i)=>{
     const src=k.startsWith('img:')?k.slice(4):'mod-'+k;
     return `<button type="button" class="m3" data-mod="${esc(l)}" data-k="${i}" data-ic="ic-${IC[l]||'toate-modulele'}"><img src="img/ic-${IC[l]||'toate-modulele'}.png" alt=""><span>${esc(l)}</span></button>`}).join('');
-  layoutRing();
+  ringA=0;layoutRing();
   renderPanels(cid,at(0));
 }
 // modules carousel: cards orbit the tube, left-right
@@ -449,9 +501,10 @@ const IC={'Calendar':'calendar','Program':'program','Sarcini':'sarcini','Liste':
  'Venituri':'venituri','Cheltuieli':'cheltuieli','Ore lucrate':'ore-lucrate','Profit':'profit'};
 Object.assign(IC,{'Sănătate':'sanatate','Casă':'casa','Abonamente':'abonamente','Animale':'animale','Studii':'studii','Evenimente':'evenimente','Rețete':'retete','Aniversări':'aniversari','Seif':'seif','Rezumatul săptămânii':'rezumat-sapt','Rubricile mele':'rubrici'});
 let ringA=0,ringFront=0,ringAnim=null;
+const ringSt=n=>n<6?2*Math.PI/6:2*Math.PI/n, ringWrap=n=>n>=6;
 function layoutRing(){
   const cards=[...document.querySelectorAll('.m3')],n=cards.length;if(!n)return;
-  const R=37,st=2*Math.PI/n;let best=0,bz=-1e9;
+  const R=37,st=ringSt(n);let best=0,bz=-1e9;
   cards.forEach((c,i)=>{const a=i*st-ringA,x=R*Math.sin(a),z=R*Math.cos(a)-R*.1,y=-5+3.2*Math.cos(a);
     const rot=Math.sin(a)*1.2, f=(Math.cos(a)+1)/2, sc=.5+.78*Math.pow(f,1.6);
     c.style.transform=`translate3d(${x}cqw,${y}cqw,${z}cqw) rotateY(${rot}rad) scale(${sc.toFixed(3)})`;
@@ -461,14 +514,14 @@ function layoutRing(){
 }
 function ringTo(k,dur){
   const n=document.querySelectorAll('.m3').length;if(!n)return Promise.resolve();
-  const st=2*Math.PI/n;let target=k*st,d=target-ringA;d=((d+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;target=ringA+d;
+  const st=ringSt(n);let target=k*st,d=target-ringA;if(ringWrap(n)){d=((d+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;target=ringA+d}
   const steps=Math.max(1,Math.round(Math.abs(d)/st)),T=dur??Math.min(1400,260+steps*170),A0=ringA,t0=performance.now();let last=ringFront;
   cancelAnimationFrame(ringAnim);
   return new Promise(res=>{const f=now=>{const t=Math.min(1,(now-t0)/T),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;ringA=A0+d*e;layoutRing();
     if(ringFront!==last){last=ringFront;sfx.tick()}
-    if(t<1)ringAnim=requestAnimationFrame(f);else{ringA=((target%(2*Math.PI))+2*Math.PI)%(2*Math.PI);layoutRing();res()}};ringAnim=requestAnimationFrame(f)});
+    if(t<1)ringAnim=requestAnimationFrame(f);else{ringA=ringWrap(n)?((target%(2*Math.PI))+2*Math.PI)%(2*Math.PI):target;layoutRing();res()}};ringAnim=requestAnimationFrame(f)});
 }
-const ringStep=d=>ringTo((ringFront+d+document.querySelectorAll('.m3').length)%document.querySelectorAll('.m3').length);
+const ringStep=d=>{const n=document.querySelectorAll('.m3').length;return ringTo(ringWrap(n)?(ringFront+d+n)%n:Math.max(0,Math.min(n-1,ringFront+d)))};
 const ring=(v,c='cyan')=>`<div class="ring"><img src="img/ring-${c}.png" alt=""><strong>${esc(v)}</strong></div>`;
 const bars=rows=>`<div class="bars">${rows.map(([l,v,c],i,arr)=>{const m=Math.max(...arr.map(r=>r[1]));return `<div><img src="img/bar-${c}.png" alt="" style="height:${Math.max(8,v/m*78)}%"><i>${esc(l)}</i></div>`}).join('')}</div>`;
 const pan=(title,ic,body)=>`<h3><img src="img/${ic}.png" alt="">${esc(title)}</h3>${body}`;
@@ -717,7 +770,7 @@ phone.addEventListener('pointermove',e=>{if(!drag)return;
     if(drag.zone==='col')catsEl.classList.add('fast')}
   const now=performance.now();drag.v=.7*drag.v+.3*((e.clientX-drag.lx)/Math.max(1,now-drag.lt));drag.lx=e.clientX;drag.lt=now;
   if(drag.zone==='ring'){const n=document.querySelectorAll('.m3').length;if(!n)return;
-    const st=2*Math.PI/n,px=.22*drag.w;const before=ringFront;ringA=drag.a0-dx/px*st;layoutRing();if(ringFront!==before)sfx.tick()}
+    const st=ringSt(n),px=.22*drag.w;const before=ringFront;ringA=drag.a0-dx/px*st;if(!ringWrap(n))ringA=Math.max(-st*.4,Math.min((n-1)*st+st*.4,ringA));layoutRing();if(ringFront!==before)sfx.tick()}
   else if(drag.zone==='row'){const step=170/S*drag.w;
     if(Math.abs(dx)>step*.6){const d=dx<0?1:-1;const c=cats[sel][0];act[c]=(act[c]+d+agendas[c].length)%agendas[c].length;sfx.step();renderRow();drag.ox+=-d*step;rowEl.querySelectorAll('.card').forEach(c=>c.style.translate=`${e.clientX-drag.ox}px 0`)}
     else rowEl.querySelectorAll('.card').forEach(c=>c.style.translate=`${dx*.8}px 0`)}
@@ -726,8 +779,8 @@ phone.addEventListener('pointermove',e=>{if(!drag)return;
     catEls.forEach(c=>c.style.translate=`0 ${(e.clientY-drag.oy)*.5}px`)}
 });
 function endDrag(){if(!drag)return;const d=drag;drag=null;if(!d.on)return;
-  if(d.zone==='ring'){const n=document.querySelectorAll('.m3').length;if(n){const st=2*Math.PI/n;
-    const fling=Math.max(-3,Math.min(3,Math.round(-d.v*6)));let k=Math.round(ringA/st)+fling;k=((k%n)+n)%n;ringTo(k,420)}}
+  if(d.zone==='ring'){const n=document.querySelectorAll('.m3').length;if(n){const st=ringSt(n);
+    const fling=Math.max(-3,Math.min(3,Math.round(-d.v*6)));let k=Math.round(ringA/st)+fling;k=ringWrap(n)?((k%n)+n)%n:Math.max(0,Math.min(n-1,k));ringTo(k,420)}}
   else if(d.zone==='row'){rowEl.querySelectorAll('.card').forEach(c=>{c.style.transition='translate .25s';c.style.translate=''})}
   else if(d.zone==='col'){catEls.forEach(c=>c.style.translate='');setTimeout(()=>catsEl.classList.remove('fast'),220);if(d.dirty)swapRow()}}
 phone.addEventListener('dragstart',e=>e.preventDefault()); // the browser's own image drag would cancel ours

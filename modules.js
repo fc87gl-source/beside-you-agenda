@@ -237,6 +237,14 @@
   window.BY = {
     has: name => !!screens[name], screen: (name, g) => screens[name](g),
     submit: handleSubmit, click: handleClick, kpi: id => db.inv[id] ? kpi(db.inv[id], monthOf(today())) : null,
+    searchAll(q) {
+      const n = x => String(x).toLowerCase().normalize('NFD').replace(/\p{Mark}/gu, ''); q = n(q); const out = [];
+      for (const [id, a] of Object.entries(db.ag)) for (const [w, arr] of [['Notiță', a.notes], ['Jurnal', a.journal], ['Sarcină', a.tasks], ['Eveniment', a.events]]) for (const x of arr || []) if (n(x.t).includes(q)) out.push([id, w, x.t]);
+      for (const [id, inv] of Object.entries(db.inv)) for (const p of Object.values(inv.products)) if (n(p.name).includes(q)) out.push([id, 'Produs', `${p.name}: ${p.qty} buc.`]);
+      return out;
+    },
+    today(id) { const a = db.ag[id]; if (!a) return null; const d = today(); return { tasks: a.tasks.filter(t => !t.done && (!t.d || t.d <= d)), events: a.events.filter(e => e.d === d) }; },
+    lowStock(id, lim = 12) { const inv = db.inv[id]; return inv ? Object.values(inv.products).filter(p => p.qty <= lim) : []; },
     inv: id => db.inv[id], A, money, pct, reset() { try { localStorage.removeItem(KEY) } catch { } location.reload(); },
   };
 })();

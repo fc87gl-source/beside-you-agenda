@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Beside Agenda">
 <meta name="theme-color" content="#02060f">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="img/icon-192.png">
-<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="icon" href="img/app-192.png">
+<link rel="apple-touch-icon" href="img/app-180.png">
 <title>Beside You Agenda – prototip din pozele tale</title>
 <meta name="claude:search" content="Prototip interactiv al ecranului principal Beside You Agenda, tema Cyber holografică. Coloana de categorii, rândul de subagende și modulele sunt compuse doar din bucăți decupate din imaginile de referință. O mânuță holografică arată selecția. Asemănător unui ecran de telefon vertical cu tub luminos albastru și auriu.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -340,7 +340,7 @@ label.t{display:flex;gap:8px;align-items:center;font-size:15px;color:#c8dcef}
 </main>
 <script src="i18n.js?v=22a"></script>
 <script src="modules.js?v=22a"></script>
-<script src="extra.js?v=22a"></script>
+<script src="extra.js?v=22b"></script>
 <script src="traduceri.js?v=22a"></script>
 <script src="date.js?v=22a"></script>
 <script src="ecrane.js?v=22a"></script>
@@ -658,7 +658,7 @@ function openHeader(which,el){
   const q=quadOf(el);
   if(which==='Agendele mele'){
     const body='<div class="chips"><button type="button" data-new class="mbtn">+ Creează agendă nouă</button></div><input class="minput" data-filter placeholder="Caută o agendă…" aria-label="Caută o agendă">'+cats.map(([id,name],ci)=>`<div data-grp><p style="margin:0"><b>${esc(name)}</b></p><div class="chips">${agendas[id].map((a,ai)=>`<button type="button" data-goto="${ci}:${ai}">${esc(a.name)}</button>`).join('')}</div></div>`).join('');
-    return openWindow(q,'Agendele mele','ic-agende',body+BP.archivedHtml(),'bg-lab');}
+    return openWindow(q,'Agendele mele','ic-emblema',body+BP.archivedHtml(),'bg-lab');}
   if(which==='Setări')return openWindow(q,'Setări','ic-setari',settingsBody(),'bg-chip2');
   if(which==='Notificări')return openWindow(q,'Notificări','ic-notificari',BP.notifHtml(),'bg-core');
   if(which==='Meniu')return openWindow(q,'Meniu','ic-meniu','<div class="chips"><button type="button" data-h="Agendele mele">Agendele mele</button><button type="button" data-h="Notificări">Notificări</button><button type="button" data-h="Setări">Setări</button><button type="button" data-h="Asistent vocal">Asistent vocal</button><button type="button" data-h="Căutare">Căutare</button><button type="button" data-h="Rezumatul zilei">Rezumatul zilei</button><button type="button" data-open="Rezumatul săptămânii">Rezumatul săptămânii</button><button type="button" data-open="Tablou central">Tablou central</button><button type="button" data-open="Calculator">Calculator</button><button type="button" data-home>∞ Acasă</button><button type="button" data-h="Setări">🌐 <span>Limba</span></button></div>','bg-neural');

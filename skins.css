@@ -77,6 +77,9 @@
 #orb[data-s=speaking] .halo{animation:orbs .5s ease-in-out infinite;box-shadow:0 0 0 .5cqw #b06cff88,0 0 5cqw #a63cff}@keyframes orbs{50%{transform:scale(1.09)}}
 #orb[data-s=thinking] .o3{animation:orbt 1.2s linear infinite}@keyframes orbt{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
 .phone:has(#fly.on)>#orb{visibility:hidden}
+/* panoul asistentului deschis: bila stă pe marginea lui; cu o fereastră deschisă trece în stânga, să nu acopere butoanele */
+.phone.orbup:is(.sk-matrix,.sk-gears,.sk-desk)>#orb,.phone.orbup:has(#fly.on)>#orb{visibility:visible;z-index:17;left:50%;top:calc(var(--dock) - 5cqw);width:17cqw}
+.phone.orbup:has(#fly.on)>#orb{left:13%;width:14cqw;top:calc(var(--dock) - 4cqw)}
 .phone.sk #vbub{top:auto;bottom:24%;z-index:12}.phone.sk-desk #vbub{bottom:17%}
 /* alegerea feței */
 .skpick{display:grid;grid-template-columns:repeat(4,1fr);gap:2cqw}.skpick button{position:relative;border-radius:2cqw;overflow:hidden;border:.45cqw solid #2f8fd8;aspect-ratio:.47;padding:0}.skpick img{width:100%;height:100%;object-fit:cover;display:block}

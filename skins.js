@@ -325,6 +325,9 @@
   orb.addEventListener('click', e => { e.stopPropagation(); const v = voice(); if (skin === 'gears') Cogs.spin(50); v && v.toggle ? v.toggle() : core.talk(); });
   let vs = 'idle'; function vstate(s) { vs = s || 'idle'; orb.dataset.s = vs; orb.style.setProperty('--lv', 0); }
   const onState = e => vstate(e.detail && e.detail.state), onLevel = e => orb.style.setProperty('--lv', Math.max(0, Math.min(1, +(e.detail && e.detail.level) || 0)).toFixed(2));
+  // cât e deschis panoul asistentului (#bvp, din voice.js), bila urcă pe marginea lui, ca să se vadă când ascultă și când vorbește
+  let dock = null; const onDock = () => { if (dock) return; const b = document.getElementById('bvp'); if (!b) return; dock = new ResizeObserver(() => { const h = b.offsetHeight; phone.classList.toggle('orbup', h > 0); if (h) orb.style.setProperty('--dock', b.offsetTop + 'px'); }); dock.observe(b); };
+  addEventListener('bv:state', onDock); addEventListener('by-voice', onDock);
   addEventListener('bv:state', onState); addEventListener('by-voice', e => { onState(e); if (e.detail && e.detail.level != null) onLevel(e); }); addEventListener('bv:level', onLevel);
   { // vocea veche nu trimite evenimente: starea se citește din undele ei
     const a = document.getElementById('waveL'), b = document.getElementById('waveR'); let was = 'idle'; new MutationObserver(() => { if (voice()) return; const s = (b.classList.contains('on') ? 'speaking' : a.classList.contains('on') ? 'listening' : 'idle'); if (s !== was) vstate(was = s); }).observe(phone, { subtree: true, attributes: true, attributeFilter: ['class'] });

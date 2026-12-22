@@ -32,6 +32,8 @@
   }
   // T() pentru textele generate din cod (acceptă {n} etc.)
   window.t = s => tr(s);
+  window.addI18n = o => { for (const [k, v] of Object.entries(o)) D[k] ||= Array.isArray(v) ? v : v.split('|'); };
+  window.addI18nPat = a => PAT.push(...a);
   const ORIG = new WeakMap(), ATTR = ['placeholder', 'aria-label', 'title'];
   let busy = false;
   function translateNode(n) {

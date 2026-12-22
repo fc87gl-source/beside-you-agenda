@@ -6,12 +6,14 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = x => String(x).toLowerCase().normalize('NFD').replace(/\p{Mark}/gu, '');
   const uid = () => Math.random().toString(36).slice(2, 10);
-  const today = () => new Date().toISOString().slice(0, 10);
-  const shift = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+  const today = () => new Date().toLocaleDateString('sv');
+  const shift = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv'); };
   const days = d => Math.round((new Date(d + 'T00:00') - new Date(today() + 'T00:00')) / 864e5);
   let db; try { db = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { db = {}; }
   db.rec ||= {}; db.vault ||= {};
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { } };
+  let lastJson = JSON.stringify(db);
+  const load = o => { db = o; db.rec ||= {}; db.vault ||= {}; lastJson = JSON.stringify(db); try { localStorage.setItem(KEY, lastJson); } catch { } window.dispatchEvent(new CustomEvent('by-data')); };
+  const save = quiet => { const j = JSON.stringify(db); if (j === lastJson) return; if (!quiet && window.BYHist) window.BYHist.push(KEY, lastJson, o => load({ ...o, vault: db.vault })); lastJson = j; try { localStorage.setItem(KEY, j); window.dispatchEvent(new CustomEvent('by-data')); } catch { window.dispatchEvent(new CustomEvent('by-full')); } };
   const T = s => (window.t ? window.t(s) : s);
 
   // ---------- biblioteca de pictograme (img/v2)
@@ -81,7 +83,7 @@
   };
   const NAMES = Object.keys(MOD);
   const SEEDAG = { 'Sănătate': 'health', 'Casă': 'home', 'Abonamente': 'pers', 'Animale': 'pets', 'Studii': 'study', 'Evenimente': 'fam', 'Rețete': 'shop', 'Aniversări': 'fam' };
-  const recs = (ag, m) => { const k = ag + '|' + m; if (!db.rec[k]) { db.rec[k] = (SEEDAG[m] === ag ? MOD[m]?.seed || [] : []).map(r => ({ id: uid(), ...r })); save(); } return db.rec[k]; };
+  const recs = (ag, m) => { const k = ag + '|' + m; if (!db.rec[k]) { db.rec[k] = (SEEDAG[m] === ag && !window.BY.db().nodemo ? MOD[m]?.seed || [] : []).map(r => ({ id: uid(), demo: 1, ...r })); save(true); } return db.rec[k]; };
   const input = (f, i) => {
     const nm = `f${i}`, ph = T(f.n);
     if (f.t === 'sel') return `<select name="${nm}" aria-label="${esc(ph)}">${f.o.map(o => `<option>${esc(T(o))}</option>`).join('')}</select>`;
@@ -117,7 +119,7 @@
   async function submit(f, g, rerender, toast) {
     const m = f.dataset.form.slice(2);
     const fields = m === 'Rubricile mele' ? (g.fields || []).map(x => D(x.name, x.type)) : MOD[m].f;
-    const r = { id: uid() };
+    const r = { id: uid(), ts: Date.now() };
     for (let i = 0; i < fields.length; i++) {
       const el = f.elements['f' + i]; if (!el) continue;
       if (el.type === 'file') { const file = el.files[0]; r[fields[i].n] = file ? await shrink(file) : ''; }
@@ -178,6 +180,7 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) { vkey = null; vfor = null; } });
 
   window.BX = {
+    db: () => db, load, recs, dateOf, save, KEY,
     NAMES, MOD, has: n => !!MOD[n], libSearch, icSrc, iconHtml, initials, iconPicker, pickerEvent, pickerClick, fieldsBlock, fieldRow, readFields, weekSummary,
     async screen(n, g, agendas) { if (n === 'Seif') return vaultScreen(g); if (n === 'Rezumatul săptămânii') return weekSummary(agendas); return moduleScreen(n, g); },
     async submit(f, g, rerender, toast) { if (f.dataset.form.startsWith('vault:')) return vaultSubmit(f, g, rerender, toast); return submit(f, g, rerender, toast); },

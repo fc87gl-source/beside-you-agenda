@@ -9,7 +9,7 @@
   const monthOf = d => d.slice(0, 7);
   const prevMonth = m => { const [y, mo] = m.split('-').map(Number); const d = new Date(y, mo - 2, 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };
   const uid = () => Math.random().toString(36).slice(2, 10);
-  const cur = id => ['scentrique', 'beside', 'taxi', 'nomad', 'car', 'car2', 'fuel'].includes(id) ? 'GBP' : 'RON';
+  const cur = id => (window.BYCur && window.BYCur(id)) || (['scentrique', 'beside', 'taxi', 'nomad', 'car', 'car2', 'fuel'].includes(id) ? 'GBP' : 'RON');
   const money = (v, c = 'GBP') => new Intl.NumberFormat('ro-RO', { style: 'currency', currency: c, currencyDisplay: 'narrowSymbol', maximumFractionDigits: 2 }).format((v || 0) / 100);
   const pct = v => v == null || !isFinite(v) ? '—' : new Intl.NumberFormat('ro-RO', { maximumFractionDigits: 2 }).format(v) + '%';
   const toMinor = v => Math.round(parseFloat(String(v).replace(',', '.')) * 100);
@@ -35,7 +35,11 @@
   }
   let db;
   try { db = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { db = null; }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { } };
+  // fiecare salvare păstrează starea dinainte, ca „Anulează ultima” să meargă indiferent de unde vine modificarea
+  const HIST = window.BYHist = { list: [], push(k, before, load) { this.list.push({ k, before, load }); if (this.list.length > 20) this.list.shift(); }, undo() { const h = this.list.pop(); if (!h) return false; h.load(JSON.parse(h.before)); return true; } };
+  let lastJson = db ? JSON.stringify(db) : null;
+  const save = (quiet) => { const j = JSON.stringify(db); if (j === lastJson) return true; if (!quiet && lastJson) HIST.push(KEY, lastJson, load); lastJson = j; try { localStorage.setItem(KEY, j); window.dispatchEvent(new CustomEvent('by-data')); return true; } catch { window.dispatchEvent(new CustomEvent('by-full')); return false; } };
+  function load(o) { db = o; lastJson = JSON.stringify(db); try { localStorage.setItem(KEY, lastJson); } catch { } window.dispatchEvent(new CustomEvent('by-data')); }
   if (!db || db.v !== 1) {
     db = seed();
     const inv = db.inv.scentrique;
@@ -47,6 +51,7 @@
 
   // ---------- agenda data
   function A(id) {
+    if (!db.ag[id] && db.nodemo) { db.ag[id] = { tasks: [], events: [], notes: [], journal: [], lists: [], goals: [], tx: [], hours: [] }; save(true); }
     if (!db.ag[id]) {
       db.ag[id] = {
         tasks: [{ id: uid(), t: 'Revizuiește agenda', time: '09:00', d: today(), done: false }, { id: uid(), t: 'Memento important', time: '12:00', d: today(), done: false }],
@@ -54,9 +59,9 @@
         notes: [{ id: uid(), d: today(), t: 'Prima notiță din această agendă.' }],
         journal: [], lists: [{ id: uid(), name: 'Cumpărături', items: [{ id: uid(), t: 'Lapte', done: false }, { id: uid(), t: 'Ouă', done: true }] }],
         goals: [{ id: uid(), t: 'Economii', target: 100000, have: 40000 }],
-        tx: [], hours: [],
+        tx: [], hours: [], demo: true,
       };
-      save();
+      save(true);
     }
     return db.ag[id];
   }
@@ -78,10 +83,23 @@
     const cogs = Math.round(p.cost * qty); p.qty -= qty;
     inv.moves.push({ id: uid(), type: 'sale', sku, qty, amount: price * qty, cogs, d, who: client });
   }
+  function giveBack(inv, sku, qty, price, client, d) { // retur de la client: marfa revine la costul vânzării
+    const p = inv.products[sku]; if (!p || !(qty > 0)) throw Error('Alege produsul și cantitatea.');
+    const sold = inv.moves.reduce((s, m) => m.sku !== sku ? s : m.type === 'sale' ? s + m.qty : m.type === 'return' ? s - m.qty : s, 0);
+    if (qty > sold) throw Error(`Ai vândut doar ${sold} buc. din ${p.name}.`);
+    const last = inv.moves.filter(m => m.type === 'sale' && m.sku === sku).pop(), unit = last.cogs / last.qty, cogs = Math.round(unit * qty);
+    p.cost = (p.cost * p.qty + cogs) / (p.qty + qty); p.qty += qty; inv.moves.push({ id: uid(), type: 'return', sku, qty, amount: Math.round((price ?? last.amount / last.qty) * qty), cogs, d, who: client || last.who });
+  }
+  function replay(inv) { // recalculează stocul din mișcări, după o corectare sau o ștergere
+    for (const p of Object.values(inv.products)) { p.qty = p.open || 0; p.cost = p.openCost || 0; }
+    for (const m of inv.moves) { const p = inv.products[m.sku]; if (!p) continue; if (m.type === 'buy') { const c = p.cost * p.qty + m.amount; p.qty += m.qty; p.cost = p.qty ? c / p.qty : 0; } else if (m.type === 'sale') { if (m.qty > p.qty) throw Error(`Stoc insuficient: ${p.name} are ${p.qty} buc.`); m.cogs = Math.round(p.cost * m.qty); p.qty -= m.qty; } else { p.cost = (p.cost * p.qty + m.cogs) / (p.qty + m.qty); p.qty += m.qty; } }
+  }
+  const inP = (d, m) => typeof m === 'string' ? monthOf(d) === m : d >= m.from && d <= m.to;
   function kpi(inv, month) {
-    const s = inv.moves.filter(m => m.type === 'sale' && monthOf(m.d) === month);
+    const neg = m => m.type === 'return' ? { ...m, qty: -m.qty, amount: -m.amount, cogs: -m.cogs } : m;
+    const s = inv.moves.filter(m => (m.type === 'sale' || m.type === 'return') && inP(m.d, month)).map(neg);
     const sales = s.reduce((a, m) => a + m.amount, 0), cogs = s.reduce((a, m) => a + m.cogs, 0);
-    const buys = inv.moves.filter(m => m.type === 'buy' && monthOf(m.d) === month).reduce((a, m) => a + m.amount, 0);
+    const buys = inv.moves.filter(m => m.type === 'buy' && inP(m.d, month)).reduce((a, m) => a + m.amount, 0);
     const profit = sales - cogs;
     const stockValue = Object.values(inv.products).reduce((a, p) => a + p.qty * p.cost, 0);
     return { sales, cogs, profit, margin: sales ? profit / sales * 100 : null, markup: cogs ? profit / cogs * 100 : null, buys, stockValue, units: Object.values(inv.products).reduce((a, p) => a + p.qty, 0), sold: s.reduce((a, m) => a + m.qty, 0) };
@@ -95,7 +113,7 @@
     let i = 0;
     const peek = () => src[i], eat = c => { if (src[i] === c) { i++; return true } return false };
     function num() { const m = src.slice(i).match(/^\d+(?:\.\d+)?/); if (!m) throw Error('Expresie invalidă'); i += m[0].length; let v = +m[0]; if (eat('%')) v /= 100; return v; }
-    function atom() { if (eat('-')) return -atom(); if (eat('(')) { const v = add(); if (!eat(')')) throw Error('Lipsește )'); return v; } return num(); }
+    function atom() { if (eat('-')) return -atom(); if (src.slice(i, i + 4) === 'sqrt') { i += 4; const v = atom(); if (v < 0) throw Error('Radical din număr negativ'); return Math.sqrt(v); } if (eat('(')) { const v = add(); if (!eat(')')) throw Error('Lipsește )'); return v; } return num(); }
     function pow() { let v = atom(); while (eat('^')) v = Math.pow(v, atom()); return v; }
     function mul() { let v = pow(); for (;;) { if (eat('*')) v *= pow(); else if (eat('/')) { const d = pow(); if (d === 0) throw Error('Împărțire la zero'); v /= d; } else return v; } }
     function add() { let v = mul(); for (;;) { if (eat('+')) v += mul(); else if (eat('-')) v -= mul(); else return v; } }
@@ -245,7 +263,7 @@
     },
     today(id) { const a = db.ag[id]; if (!a) return null; const d = today(); return { tasks: a.tasks.filter(t => !t.done && (!t.d || t.d <= d)), events: a.events.filter(e => e.d === d) }; },
     lowStock(id, lim = 12) { const inv = db.inv[id]; return inv ? Object.values(inv.products).filter(p => p.qty <= lim) : []; },
-    save: () => save(),
+    save: () => save(), db: () => db, load, screens, cur, purchase, sale, giveBack, replay, kpiOf: (inv, per) => kpi(inv, per), calc, uid, toMinor, today0: today, KEY,
     inv: id => db.inv[id], A, money, pct, reset() { try { localStorage.removeItem(KEY) } catch { } location.reload(); },
   };
 })();

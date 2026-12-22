@@ -319,7 +319,7 @@ label.t{display:flex;gap:8px;align-items:center;font-size:15px;color:#c8dcef}
     <div id="fly" role="dialog" aria-modal="true"><h2></h2><div class="body"></div><button type="button" id="browse"><span aria-hidden="true">◂</span> Înapoi la agendă</button></div>
     <div id="toast"></div>
     <button type="button" id="fs">⤢ Ecran întreg</button>
-    <div class="demo">Date demonstrative</div>
+    <div class="demo" id="demoTag">Date demonstrative</div>
   </div>
   <aside>
     <h1>Ecranul principal, făcut din pozele tale</h1>
@@ -338,9 +338,13 @@ label.t{display:flex;gap:8px;align-items:center;font-size:15px;color:#c8dcef}
     <label class="t"><input type="checkbox" id="snd" checked> Sunete</label>
   </aside>
 </main>
-<script src="i18n.js"></script>
-<script src="modules.js"></script>
-<script src="extra.js"></script>
+<script src="i18n.js?v=22a"></script>
+<script src="modules.js?v=22a"></script>
+<script src="extra.js?v=22a"></script>
+<script src="traduceri.js?v=22a"></script>
+<script src="date.js?v=22a"></script>
+<script src="ecrane.js?v=22a"></script>
+<script src="nlu.js?v=22a"></script>
 <script>
 {
 const S=691,H=1536;
@@ -453,6 +457,7 @@ const MONEY=['Venituri','Cheltuieli','Profit','Stocuri','Achiziții','Vânzări'
 const NEEDS={'Profit':['Venituri','Cheltuieli'],'Profit și marjă':['Vânzări','Achiziții'],'Vânzări':['Stocuri'],'Achiziții':['Stocuri'],'Comparații':['Venituri']};
 const CATART={business:'art-beside',personal:'art-calendar',wellbeing:'art-lotus',auto:'art-car',finance:'art-coins',projects:'cat-projects',travel:'art-plane',journal:'art-journal',lists:'art-lists',documents:'cat-documents',goals:'cat-goals',family:'art-family'};
 try{for(const u of JSON.parse(localStorage.getItem('beside-proto-ag')||'[]'))if(agendas[u.cat])agendas[u.cat].push(u)}catch{}
+BP.setupAgendas(agendas,cats,bizMods.map(m=>m[1]));
 const saveCustom=()=>{try{localStorage.setItem('beside-proto-ag',JSON.stringify(Object.values(agendas).flat().filter(a=>a.custom)))}catch{}};
 let sel=5, act={}; for(const k in agendas)act[k]=0; act.business=1;
 const phone=document.getElementById('phone'), hand=document.getElementById('hand');
@@ -500,7 +505,7 @@ const NEO={'Calendar':'calendar','Program':'calendar','Sarcini':'flag','Liste':'
 const IC={'Calendar':'calendar','Program':'program','Sarcini':'sarcini','Liste':'liste','Notițe':'notite','Note':'notite','Jurnal':'jurnal','Memorie':'memorie','Obiective':'obiective','Planul zilei':'planul-zilei','Favorite':'favorite','Toate modulele':'toate-modulele','Calculator':'calculator',
  'Stocuri':'stocuri','Achiziții':'achizitii','Vânzări':'vanzari','Clienți':'clienti','Furnizori':'furnizori','Profit și marjă':'profit','Comparații':'comparatii','Rapoarte PDF':'rapoarte','Statistici':'statistici',
  'Venituri':'venituri','Cheltuieli':'cheltuieli','Ore lucrate':'ore-lucrate','Profit':'profit'};
-Object.assign(IC,{'Sănătate':'sanatate','Casă':'casa','Abonamente':'abonamente','Animale':'animale','Studii':'studii','Evenimente':'evenimente','Rețete':'retete','Aniversări':'aniversari','Seif':'seif','Rezumatul săptămânii':'rezumat-sapt','Rubricile mele':'rubrici'});
+Object.assign(IC,{'Sănătate':'sanatate','Casă':'casa','Abonamente':'abonamente','Animale':'animale','Studii':'studii','Evenimente':'evenimente','Rețete':'retete','Aniversări':'aniversari','Seif':'seif','Rezumatul săptămânii':'rezumat-sapt','Rubricile mele':'rubrici'},BP.IC);
 let ringA=0,ringFront=0,ringAnim=null;
 const ringSt=n=>n<6?2*Math.PI/6:2*Math.PI/n, ringWrap=n=>n>=6;
 function layoutRing(){
@@ -527,28 +532,9 @@ const ring=(v,c='cyan')=>`<div class="ring"><img src="img/ring-${c}.png" alt="">
 const bars=rows=>`<div class="bars">${rows.map(([l,v,c],i,arr)=>{const m=Math.max(...arr.map(r=>r[1]));return `<div><img src="img/bar-${c}.png" alt="" style="height:${Math.max(8,v/m*78)}%"><i>${esc(l)}</i></div>`}).join('')}</div>`;
 const pan=(title,ic,body)=>`<h3><img src="img/${ic}.png" alt="">${esc(title)}</h3>${body}`;
 function renderPanels(cid,g){
-  let p;
-  if(g.id==='scentrique'){
-    const k=BY.kpi('scentrique');
-    const low=BY.lowStock('scentrique');
-    p=[pan('Alerte','mod-alerts',`<ul class="list">${low.map(x=>`<li>Stoc scăzut: ${esc(x.name)}<small>${x.qty} buc.</small></li>`).join('')||'<li class="g">Nicio alertă</li>'}<li class="g">Marjă peste 35%<small>${BY.pct(k.margin)}</small></li></ul>`),
-       pan('Evoluția vânzărilor','mod-sale',bars([['Iul',40,'violet'],['Aug',55,'violet'],['Sep',52,'violet'],['Oct',70,'violet'],['Nov',74,'violet'],['Dec',90,'gold']])),
-       pan('Planul zilei','mod-day',`<ul class="list"><li>Verifică inventarul<small>10:00</small></li><li>Comandă Lattafa<small>13:30</small></li><li class="g">Raport lunar<small>17:00</small></li></ul>`),
-       pan('KPI SCENTRIQUE','mod-stats',`<div class="kv"><span>Vânzări</span><b>${BY.money(k.sales)}</b><span class="up">▲</span><span>CMV</span><b>${BY.money(k.cogs)}</b><span></span><span>Profit brut</span><b>${BY.money(k.profit)}</b><span class="up">▲</span><span>Marjă</span><b class="gd">${BY.pct(k.margin)}</b><span></span></div>`),
-       pan('Stocuri pe branduri','mod-inventory',bars(Object.values(BY.inv('scentrique').products).map((p,i)=>[p.name,Math.max(p.qty,.01),['gold','violet','green'][i%3]]))),
-       pan('Top vânzări','mod-profit',(()=>{const inv=BY.inv('scentrique'),q={};inv.moves.filter(m=>m.type==='sale').forEach(m=>q[m.sku]=(q[m.sku]||0)+m.qty);const r=Object.entries(inv.products).map(([k,p])=>[p.name,q[k]||0]).sort((x,y)=>y[1]-x[1]);return `<div class="ringbox">${ring(String(k.sold),'violet')}<ul class="list">${r.map(([n,v],i)=>`<li class="${i?'':'g'}">${esc(n)}<small>${v}</small></li>`).join('')}</ul></div>`})())];
-  } else {
-    const n=esc(g.name),d=BY.A(g.id),open=d.tasks.filter(t=>!t.done);
-    const go=d.goals[0],gp=go&&go.target?Math.round(go.have/go.target*100):0;
-    p=[pan('Obiective','mod-goals',`<div class="ringbox">${ring(gp+'%')}<ul class="list">${d.goals.slice(0,2).map(o=>`<li>${esc(o.t)}</li>`).join('')}</ul></div>`),
-       pan('Săptămâna','mod-calendar',bars([['L',3,'violet'],['M',5,'violet'],['M',2,'violet'],['J',4,'violet'],['V',6,'gold']])),
-       pan('Planul zilei','mod-day',`<ul class="list">${open.slice(0,3).map((t,i)=>`<li class="${i==2?'g':''}">${esc(t.t)}<small>${esc(t.time||'')}</small></li>`).join('')||'<li>Nimic azi</li>'}</ul>`),
-       pan('Agenda activă','mod-favorites',`<p style="margin:0"><b>${n}</b><br>${open.length} sarcini deschise<br>${d.notes.length} notițe</p>`),
-       pan('Liste','img-lists',`<ul class="list">${d.lists.slice(0,3).map(l=>`<li>${esc(l.name)}<small>${l.items.length}</small></li>`).join('')}</ul>`),
-       pan('Calendar','mod-calendar',`<ul class="list">${[...d.events].sort((x,y)=>(x.d+x.time).localeCompare(y.d+y.time)).slice(0,3).map((e,i)=>`<li class="${i==2?'g':''}">${esc(e.t)}<small>${esc(e.time)}</small></li>`).join('')||'<li>Niciun eveniment</li>'}</ul>`)];
-  }
+  const p=BP.panels(g,pan,ring);
   document.getElementById('pans').innerHTML=p.map((h,i)=>`<section class="pan" data-pan="${i}" tabindex="0" role="button">${h.replace('img/img-lists.png','img/cat-lists.png')}</section>`).join('');
-  layoutPanels();requestAnimationFrame(fitPanels);
+  layoutPanels();requestAnimationFrame(fitPanels);{const dt=document.getElementById('demoTag');if(dt)dt.hidden=!BD.hasDemo()}
 }
 // keep whole rows only: hide the last rows that would be cut at the bottom of a side panel
 function fitPanels(){document.querySelectorAll('.pan').forEach(pn=>{let guard=12;
@@ -605,7 +591,7 @@ async function walkTo(i){
   for(let s2=0;s2<Math.abs(d);s2++){sel=(sel+Math.sign(d)+n)%n;placeCats();sfx.tick();await wait(140)}
   catsBox.classList.remove('fast');swapRow();
 }
-const toast=(t,undo)=>{const e=document.getElementById('toast');e.textContent=t;if(undo){const b=document.createElement('button');b.type='button';b.textContent=(window.t?window.t('Anulează'):'Anulează');b.onclick=ev=>{ev.stopPropagation();undo();e.classList.remove('on','act')};e.append(' ',b);e.classList.add('act')}else e.classList.remove('act');e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on','act'),undo?5000:1600)};
+const toast=(t,undo)=>{const e=document.getElementById('toast');e.textContent=t;if(undo){const b=document.createElement('button');b.type='button';b.textContent=(window.t?window.t('Anulează'):'Anulează');b.onclick=ev=>{ev.stopPropagation();undo();e.classList.remove('on','act')};e.append(' ',b);e.classList.add('act')}else e.classList.remove('act');e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on','act'),undo?6000:Math.max(1800,t.length*60))};
 const useHand=()=>document.getElementById('handTap').checked;
 function setCat(i){sel=(i+cats.length)%cats.length;placeCats();swapRow()}
 function swapRow(){const r=document.getElementById('row');r.classList.add('fade');setTimeout(()=>{renderRow();r.classList.remove('fade')},220)}
@@ -667,24 +653,22 @@ async function closeWindow(){
   await animateQuad(targetQuad(),flyFrom,620);
   fly.classList.remove('on');flyFrom=null;curMod=null;renderPanels(cats[sel][0],curAg());
 }
+const settingsBody=()=>`<label><input type="checkbox" data-sync="snd" ${soundOn()?'checked':''}> Sunete</label><label><input type="checkbox" data-sync="handTap" ${useHand()?'checked':''}> Mânuța la atingere</label><label class="lb">Limba<select data-lang aria-label="Limba">${LANGS.map(l=>`<option value="${l}" ${l===getLang()?'selected':''} data-noi18n>${LANG_NAMES[l]}</option>`).join('')}</select></label>${window.BYSkin?BYSkin.picker():''}`+BP.settingsHtml();
 function openHeader(which,el){
   const q=quadOf(el);
   if(which==='Agendele mele'){
     const body='<div class="chips"><button type="button" data-new class="mbtn">+ Creează agendă nouă</button></div><input class="minput" data-filter placeholder="Caută o agendă…" aria-label="Caută o agendă">'+cats.map(([id,name],ci)=>`<div data-grp><p style="margin:0"><b>${esc(name)}</b></p><div class="chips">${agendas[id].map((a,ai)=>`<button type="button" data-goto="${ci}:${ai}">${esc(a.name)}</button>`).join('')}</div></div>`).join('');
-    return openWindow(q,'Agendele mele','ic-agende',body,'bg-lab');}
-  if(which==='Setări')return openWindow(q,'Setări','ic-setari',`<label><input type="checkbox" data-sync="snd" ${soundOn()?'checked':''}> Sunete</label><label><input type="checkbox" data-sync="handTap" ${useHand()?'checked':''}> Mânuța la atingere</label><label class="lb">Limba<select data-lang aria-label="Limba">${LANGS.map(l=>`<option value="${l}" ${l===getLang()?'selected':''} data-noi18n>${LANG_NAMES[l]}</option>`).join('')}</select></label>${window.BYSkin?BYSkin.picker():''}`,'bg-chip2');
-  if(which==='Notificări')return openWindow(q,'Notificări','ic-notificari','<ul class="list">'+BY.lowStock('scentrique').map(p=>`<li>Stoc ${esc(p.name)}: doar ${p.qty} buc.<small>azi</small></li>`).join('')+'<li class="g">Raport lunar de trimis<small>vineri</small></li><li>Service mașină<small>12 ian.</small></li></ul>','bg-core');
-  if(which==='Meniu')return openWindow(q,'Meniu','ic-meniu','<div class="chips"><button type="button" data-h="Agendele mele">Agendele mele</button><button type="button" data-h="Notificări">Notificări</button><button type="button" data-h="Setări">Setări</button><button type="button" data-h="Asistent vocal">Asistent vocal</button><button type="button" data-h="Căutare">Căutare</button><button type="button" data-h="Rezumatul zilei">Rezumatul zilei</button><button type="button" data-open="Rezumatul săptămânii">Rezumatul săptămânii</button><button type="button" data-home>∞ Acasă</button><button type="button" data-h="Setări">🌐 <span>Limba</span></button></div>','bg-neural');
+    return openWindow(q,'Agendele mele','ic-agende',body+BP.archivedHtml(),'bg-lab');}
+  if(which==='Setări')return openWindow(q,'Setări','ic-setari',settingsBody(),'bg-chip2');
+  if(which==='Notificări')return openWindow(q,'Notificări','ic-notificari',BP.notifHtml(),'bg-core');
+  if(which==='Meniu')return openWindow(q,'Meniu','ic-meniu','<div class="chips"><button type="button" data-h="Agendele mele">Agendele mele</button><button type="button" data-h="Notificări">Notificări</button><button type="button" data-h="Setări">Setări</button><button type="button" data-h="Asistent vocal">Asistent vocal</button><button type="button" data-h="Căutare">Căutare</button><button type="button" data-h="Rezumatul zilei">Rezumatul zilei</button><button type="button" data-open="Rezumatul săptămânii">Rezumatul săptămânii</button><button type="button" data-open="Tablou central">Tablou central</button><button type="button" data-open="Calculator">Calculator</button><button type="button" data-home>∞ Acasă</button><button type="button" data-h="Setări">🌐 <span>Limba</span></button></div>','bg-neural');
   if(which==='Căutare')return openWindow(q,'Căutare','ic-cautare','<form class="mform" data-form="gsearch"><input name="q" placeholder="Caută în toate agendele (și fără diacritice)" aria-label="Caută"><button type="submit" class="mbtn">Caută</button></form><div data-results></div>','bg-circuit');
   if(which==='Rezumatul zilei')return openWindow(q,'Rezumatul zilei','ic-rezumat',daySummary(),'bg-core');
-  if(which==='Asistent vocal')return openWindow(q,'Asistent vocal','ic-asistent','<div class="micbox"><button type="button" class="mic" data-mic aria-label="Vorbește">🎙</button><p data-heard class="note">Apasă microfonul și spune, de exemplu: „Andrei, deschide Jurnalul meu” sau „caută Lattafa”.</p><div class="chips" data-micact hidden><button type="button" data-micok class="mbtn">Confirmă</button><button type="button" data-micno>Anulează</button></div></div><p>Sau alege o comandă:</p><div class="chips"><button type="button" data-v="scentrique">„Deschide SCENTRIQUE”</button><button type="button" data-v="journal">„Deschide Jurnalul meu”</button><button type="button" data-v="taxi">„Arată Taximetrie”</button></div>','bg-brain');
+  if(which==='Asistent vocal')return openWindow(q,'Asistent vocal','ic-asistent',BYVoice.windowHtml(),'bg-brain');
 }
 fly.addEventListener('click',async e=>{
   const t=e.target.closest('[data-goto],[data-h],[data-v],[data-new],[data-sync],[data-home],[data-mic],[data-micok],[data-micno],[data-tpl]');if(!t)return;
   if(t.dataset.home!=null){await closeWindow();return goHome()}
-  if(t.dataset.mic!=null)return listen();
-  if(t.dataset.micno!=null){micCmd=null;fly.querySelector('[data-micact]').hidden=true;fly.querySelector('[data-heard]').textContent='Anulat. Apasă din nou microfonul.';return}
-  if(t.dataset.micok!=null){const c=micCmd;micCmd=null;if(c){await closeWindow();await c.run()}return}
   if(t.dataset.tpl!=null)return;
   if(t.dataset.sync){document.getElementById(t.dataset.sync).checked=t.checked;return}
   if(t.dataset.new!=null){curMod=null;fly.querySelector('h2').lastChild.textContent='Agendă nouă';fly.querySelector('.body').innerHTML=newAgForm();return}
@@ -740,7 +724,7 @@ phone.addEventListener('click',async e=>{
     const q=toPx(inset(panQuads[i],.04));
     openWindow(q,pn.querySelector('h3').textContent,pn.querySelector('h3 img').getAttribute('src').slice(4,-4),`<div class="pan-copy">${pn.innerHTML.replace(/ style="display: none;"/g,'')}</div>`);return}
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.hot==='Asistent vocal'){talk();point(b,true);return}
+  if(b.dataset.hot==='Asistent vocal'){BYVoice.toggle();point(b,true);return}
   await point(b,!useHand());
   if(b.dataset.i!=null)walkTo(+b.dataset.i);
   else if(b.dataset.step)stepAgenda(+b.dataset.step);
@@ -749,7 +733,6 @@ phone.addEventListener('click',async e=>{
   else if(b.dataset.act==='open'){const g=agendas[cats[sel][0]][act[cats[sel][0]]];curMod=null;openWindow(quadOf(b),g.name,null,`<p>Agenda <b>${esc(g.name)}</b>, deschisă pe tot ecranul. Alege un modul:</p>`+BY.screen('Toate modulele',g))}
   else if(b.dataset.mod&&!b.classList.contains('front')){await ringTo(+b.dataset.k)}
   else if(b.dataset.mod){const im=b.dataset.ic||b.querySelector('img').getAttribute('src').slice(4,-4);openWindow(quadOf(b),b.dataset.mod,im,modBody(b.dataset.mod))}
-  else if(b.dataset.hot==='Asistent vocal')talk();
   else if(b.dataset.hot==='Acasă')goHome();
   else if(b.dataset.hot)openHeader(b.dataset.hot,b);
 });
@@ -830,44 +813,10 @@ function globalSearch(q){
   const nq=norm(q),rows=[];
   cats.forEach(([cid,cn],ci)=>agendas[cid].forEach((a,ai)=>{if(norm(a.name+' '+cn).includes(nq))rows.push(`<li><small>Agendă · ${esc(cn)}</small><button type="button" data-goto="${ci}:${ai}">${esc(a.name)}</button></li>`)}));
   ALLMODS.filter(m=>norm(m).includes(nq)).forEach(m=>rows.push(`<li><small>Modul</small><button type="button" data-open="${esc(m)}">${esc(m)}</button></li>`));
-  for(const [id,w,t] of BY.searchAll(q)){const p=findAg(id);if(!p)continue;rows.push(`<li><small>${esc(w)} · ${esc(agendas[p[0]][p[1]].name)}</small><button type="button" data-goto="${cats.findIndex(c=>c[0]===p[0])}:${p[1]}">${esc(t)}</button></li>`)}
-  return rows.length?`<ul class="mlist srch">${rows.slice(0,40).join('')}</ul>`:'<p class="note">Nimic găsit. Încearcă alt cuvânt.</p>';
+  return (rows.length?`<ul class="mlist srch">${rows.slice(0,12).join('')}</ul>`:'')+BP.results(q);
 }
-function daySummary(){
-  const k=BY.kpi('scentrique'),low=BY.lowStock('scentrique');let h='';
-  for(const [cid] of cats)for(const a of agendas[cid]){const d=BY.today(a.id);if(!d||(!d.tasks.length&&!d.events.length))continue;
-    h+=`<p style="margin:.4em 0 0"><b>${esc(a.name)}</b></p><ul class="list">${d.events.map(e=>`<li class="g">${esc(e.t)}<small>${esc(e.time||'')}</small></li>`).join('')}${d.tasks.map(t=>`<li>${esc(t.t)}<small>${esc(t.time||'')}</small></li>`).join('')}</ul>`}
-  return `<p>Bună, Catalin! Iată ziua ta.</p>${k?`<p><b>SCENTRIQUE</b> luna aceasta: vânzări ${BY.money(k.sales)}, profit ${BY.money(k.profit)}, marjă ${BY.pct(k.margin)}.</p>`:''}${low.length?`<p>⚠ Stoc scăzut: ${low.map(p=>esc(p.name)+' ('+p.qty+')').join(', ')}.</p>`:''}${h||'<p class="note">Nimic programat azi.</p>'}`;
-}
+const daySummary=()=>BP.daySummary();
 async function goHome(){if(flyFrom)await closeWindow();await goTo('business','scentrique');ringTo&&ringTo(0)}
-// real voice (Web Speech API), with confirmation before acting
-let micCmd=null,rec=null;
-function parseCmd(txt){
-  let t=norm(txt).replace(/^(andrei|andrey|andrej)[ ,]*/,'').trim();
-  let m=t.match(/^(cauta|gaseste|search|find|suche|finde|cherche|trouve|cerca|trova|busca|procura)\s+(.+)/);
-  if(m)return {label:'Caut „'+m[2]+'”',run:()=>{openHeader('Căutare',document.querySelector('[data-hot="Meniu"]'));setTimeout(()=>{const f=fly.querySelector('form[data-form=gsearch]');f.q.value=m[2];f.requestSubmit()},700)}};
-  m=t.match(/^(deschide|arata|du-ma la|mergi la|afiseaza|open|show|go to|offne|zeige|geh zu|ouvre|montre|va a|apri|mostra|vai a|abre|muestra|ve a|mostra|vai para)\s+(.+)/);const what=m?m[2]:t;
-  if(/acasa|home|startseite|accueil|inicio/.test(what))return {label:'Merg Acasă',run:goHome};
-  if(/rezumat/.test(what))return {label:'Deschid Rezumatul zilei',run:()=>openHeader('Rezumatul zilei',document.querySelector('[data-hot="Meniu"]'))};
-  for(const [cid] of cats)for(const a of agendas[cid])if(trAll(a.name).some(x=>what.includes(norm(x)))||norm(a.name).includes(what))return {label:'Deschid agenda '+a.name,run:()=>goTo(cid,a.id)};
-  for(const [cid,cn] of cats)if(trAll(cn).some(x=>what.includes(norm(x))))return {label:'Deschid categoria '+cn,run:()=>goTo(cid,agendas[cid][0].id)};
-  for(const mo of ALLMODS)if(trAll(mo).some(x=>what.includes(norm(x)))){return {label:'Deschid '+mo,run:async()=>{const b=document.querySelector(`.m3[data-mod="${mo}"]`);if(b){await point(b);b.click()}else toast(mo+' nu e în agenda activă')}}}
-  return null;
-}
-function listen(){
-  const box=fly.querySelector('[data-heard]'),act=fly.querySelector('[data-micact]'),SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){box.textContent='Browserul acesta nu are recunoaștere vocală. Pe iPhone merge în Safari, pe Android în Chrome.';return}
-  if(rec){rec.stop();return}
-  rec=new SR();rec.lang=speechLang();rec.interimResults=true;rec.maxAlternatives=1;
-  fly.querySelector('[data-mic]').classList.add('on');box.textContent='Te ascult…';act.hidden=true;sfx.zap&&sfx.zap();
-  rec.onresult=e=>{const r=[...e.results].map(x=>x[0].transcript).join(' ');box.textContent='„'+r+'”';
-    if(e.results[e.results.length-1].isFinal){const c=parseCmd(r);micCmd=c;box.textContent='„'+r+'”'+(c?' → '+c.label+'?':' → Nu am înțeles comanda. Încearcă din nou.');act.hidden=!c;if(c)speak(c.label+'?')}};
-  rec.onerror=e=>{box.textContent=e.error==='not-allowed'?'Permite accesul la microfon din setările browserului.':'Nu am auzit nimic. Încearcă din nou.'};
-  rec.onend=()=>{rec=null;fly.querySelector('[data-mic]')?.classList.remove('on')};
-  try{rec.start()}catch{box.textContent='Microfonul nu a pornit.'}
-}
-
-
 // living effects: electric bolts, tremors, glitches and the coloured rings at the base
 const fxSvg=document.getElementById('fx'),baseEl=document.getElementById('base');
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -897,43 +846,11 @@ function waveTick(){let any=false;for(const k of ['L','R']){const w=waves[k];w.c
     const bars=w.children,n=bars.length;for(let i=0;i<n;i++){const env=1-Math.abs(i-(n-1)/2)/((n-1)/2)*.75;bars[i].style.transform=`scaleY(${(.12+.88*Math.random()*env).toFixed(2)})`}}
   waveRAF=any?setTimeout(waveTick,90):0}
 function setWave(k,on){waveOn[k]=on;if(on&&!waveRAF)waveTick();else if(!on)waves[k].classList.remove('on')}
-let bubT=0;function bubble(main,sub){vbub.innerHTML=(main?`<div>${esc(main)}</div>`:'')+(sub?`<small>${esc(sub)}</small>`:'');vbub.classList.add('on');clearTimeout(bubT);bubT=setTimeout(()=>vbub.classList.remove('on'),6000)}
-function pickVoice(lang){const vs=speechSynthesis.getVoices();return vs.find(v=>v.lang===lang)||vs.find(v=>v.lang&&v.lang.slice(0,2)===lang.slice(0,2))}
-function speak(text){return new Promise(res=>{if(!('speechSynthesis' in window)){res();return}
-  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=speechLang();const v=pickVoice(u.lang);if(v)u.voice=v;u.rate=1.02;
-  u.onstart=()=>setWave('R',true);u.onend=u.onerror=()=>{setWave('R',false);res()};speechSynthesis.speak(u);setTimeout(()=>{if(!speechSynthesis.speaking){setWave('R',false);res()}},12000)})}
-const tr_=x=>window.t?window.t(x):x;
-function chat(txt){const t=norm(txt).replace(/^(andrei|andrey|andrej)[ ,]*/,'').trim();
-  if(/^(buna|salut|hello|hi|hey|hallo|bonjour|ciao|hola|ola)\b/.test(t))return tr_('Bună, Catalin! Cu ce te ajut?');
-  if(/multumesc|mersi|thank|danke|merci|grazie|gracias|obrigad/.test(t))return tr_('Cu plăcere!');
-  if(/cine esti|cum te cheama|who are you/.test(t))return tr_('Sunt Andrei, asistentul agendei tale.');
-  if(/(ce|cat)\s*(ora|e ceasul|este ceasul)|what time/.test(t))return tr_('Este ora')+' '+new Date().toLocaleTimeString(getLang(),{hour:'2-digit',minute:'2-digit'})+'.';
-  if(/ce am azi|ce fac azi|planul zilei|programul|ce am de facut|today/.test(t)){const d=document.createElement('div');d.innerHTML=daySummary();return [...d.querySelectorAll('p,li')].map(x=>x.textContent.trim()).filter(Boolean).join('. ').replace(/\.\./g,'.').replace(/\s+/g,' ')}
-  if(/stoc/.test(t)){const low=BY.lowStock('scentrique');return low.length?tr_('Stoc scăzut la')+' '+low.map(p=>p.name+', '+p.qty+' '+tr_('bucăți')).join('; ')+'.':tr_('Toate stocurile sunt în regulă.')}
-  if(/vanzari|profit|marja|kpi/.test(t)){const k=BY.kpi('scentrique');return k?`SCENTRIQUE: ${tr_('vânzări')} ${BY.money(k.sales)}, profit ${BY.money(k.profit)}, ${tr_('marjă')} ${BY.pct(k.margin)}.`:null}
-  return null}
-let talking=null;
-function talk(){
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(talking){talking.stop();return}
-  if(!SR){bubble(tr_('Browserul acesta nu are recunoaștere vocală.'),tr_('Pe iPhone merge în Safari, pe Android și pe calculator în Chrome.'));speak(tr_('Browserul acesta nu are recunoaștere vocală.'));return}
-  if('speechSynthesis' in window){speechSynthesis.cancel();const u0=new SpeechSynthesisUtterance(' ');u0.volume=0;speechSynthesis.speak(u0)}setWave('R',false);
-  const r=new SR();talking=r;r.lang=speechLang();r.interimResults=true;r.maxAlternatives=1;let said='',done=false;
-  bubble(tr_('Te ascult…'),tr_('Spune, de exemplu: „Ce am azi?”, „Deschide Jurnalul” sau „Caută Lattafa”.'));sfx.zap&&sfx.zap();setWave('L',true);
-  r.onresult=async e=>{said=[...e.results].map(x=>x[0].transcript).join(' ');bubble('„'+said+'”');
-    if(e.results[e.results.length-1].isFinal&&!done){done=true;setWave('L',false);try{r.stop()}catch{}
-      const reply=chat(said);if(reply){bubble('„'+said+'”',reply);await speak(reply);return}
-      const c=parseCmd(said);if(c){bubble('„'+said+'”',c.label);await speak(c.label);if(flyFrom)await closeWindow();await c.run();return}
-      const no=tr_('Nu am înțeles. Poți spune: deschide Jurnalul, caută Lattafa sau ce am azi.');bubble('„'+said+'”',no);await speak(no)}};
-  r.onerror=e=>{setWave('L',false);const m=e.error==='not-allowed'||e.error==='service-not-allowed'?tr_('Permite accesul la microfon din setările browserului.'):tr_('Nu am auzit nimic. Atinge din nou capul ca să vorbești.');bubble(m)};
-  r.onend=()=>{talking=null;setWave('L',false)};
-  try{r.start()}catch{talking=null;setWave('L',false);bubble(tr_('Microfonul nu a pornit.'))}
-}
+addEventListener('by-voice',e=>{const v=e.detail.state;if(waveOn.L!==(v==='listening'))setWave('L',v==='listening');if(waveOn.R!==(v==='speaking'))setWave('R',v==='speaking')});
 // simulated voice commands: hand shows each step
 const catEl=id=>catEls[cats.findIndex(c=>c[0]===id)];
 async function goTo(catId,agId){
   if(window.BYSkin&&BYSkin.active())return BYSkin.goTo(catId,agId);
-  toast('Ascult…');
   const ci=cats.findIndex(c=>c[0]===catId);
   if(sel!==ci){
     const t=catEls[ci];
@@ -956,8 +873,22 @@ phone.tabIndex=0;
 {const h=cats.findIndex(c=>c[0]===location.hash.slice(1));if(h>=0)sel=h;}
 placeCats();renderRow();
 new ResizeObserver(()=>{layoutPanels()}).observe(phone);
+// punte pentru ecrane, voce și celelalte fețe
+window.BYApp={cats,agendas,ALLMODS,IC,
+  goTo:id=>goTo(Object.keys(agendas).find(c=>agendas[c].some(a=>a.id===id)),id),goHome,
+  openHeader:(w,el)=>openHeader(w,el||document.querySelector(`[data-hot="${w}"]`)||document.querySelector('[data-hot="Meniu"]')),
+  openSearch:async q=>{await openHeader('Căutare',document.querySelector('[data-hot="Meniu"]'));const f=fly.querySelector('form[data-form=gsearch]');if(f){f.q.value=q;f.requestSubmit()}},
+  openWindow,closeWindow,isOpen:()=>!!flyFrom,
+  openModule:async n=>{const sk=window.BYSkin&&BYSkin.active();if(!flyFrom&&sk&&await BYSkin.openModule(n))return;if(flyFrom){fly.querySelector('h2').lastChild.textContent=n;fly.querySelector('.body').innerHTML=modBody(n);return}
+    if(sk){const w=phone.clientWidth,h=phone.clientHeight;return openWindow([[w*.4,h*.45],[w*.6,h*.45],[w*.6,h*.55],[w*.4,h*.55]],n,'ic-'+(IC[n]||'toate-modulele'),modBody(n))}
+    const b=[...document.querySelectorAll('.m3')].find(x=>x.dataset.mod===n);if(b){await ringTo(+b.dataset.k);if(useHand())await point(b)}
+    return openWindow(quadOf(b||document.querySelector('.card.active')||document.querySelector('[data-hot="Meniu"]')),n,'ic-'+(IC[n]||'toate-modulele'),modBody(n))},
+  current:()=>curAg(),mod:()=>curMod,rerender:rerenderMod,toast,title:t=>{fly.querySelector('h2').lastChild.textContent=t},noMod:()=>{curMod=null},
+  settings:()=>settingsBody(),
+  createAgenda:v=>{const id='u'+Date.now().toString(36),g=A(id,v.name,CATART[v.cat]||'art-calendar');Object.assign(g,{custom:true,cat:v.cat,desc:v.desc||'',ini:BX.initials(v.name),fields:[],mods:v.cat==='business'?[...TEMPL['Business comercial']]:v.cat==='finance'?[...TEMPL['Financiară']]:['Calendar','Sarcini','Notițe','Liste']});agendas[v.cat].push(g);saveCustom();return id},
+  refresh:full=>{if(full){for(const c in agendas)if(act[c]>=agendas[c].length)act[c]=0;placeCats();renderRow();if(window.BYSkin&&BYSkin.active())BYSkin.set(BYSkin.get(),true)}else renderPanels(cats[sel][0],curAg())}};
 // starea internă folosită de skins.js (celelalte fețe)
-window.BYCore={cats,agendas,get sel(){return sel},get act(){return act},get curMod(){return curMod},get flyOpen(){return !!flyFrom},soundOn,ac,toast,quadOf,openHeader,openWindow,closeWindow,talk,
+window.BYCore={cats,agendas,get sel(){return sel},get act(){return act},get curMod(){return curMod},get flyOpen(){return !!flyFrom},soundOn,ac,toast,quadOf,openHeader,openWindow,closeWindow,talk:()=>BYVoice.toggle(),
   set(ci,ai){sel=ci;if(ai!=null)act[cats[ci][0]]=ai;placeCats();renderRow()},
   openModule(el,name){return openWindow(quadOf(el),name,'ic-'+(IC[name]||'toate-modulele'),modBody(name))},
   openAgenda(el){const g=curAg();curMod=null;return openWindow(quadOf(el),g.name,null,`<p>Agenda <b>${esc(g.name)}</b>, deschisă pe tot ecranul. Alege un modul:</p>`+BY.screen('Toate modulele',g))}};
@@ -965,5 +896,6 @@ window.BYCore={cats,agendas,get sel(){return sel},get act(){return act},get curM
 </script>
 <script src="skins-pack.js"></script>
 <script src="skins.js"></script>
+<script src="voice.js?v=22a"></script>
 </body>
 </html>

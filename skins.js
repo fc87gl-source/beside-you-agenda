@@ -1,4 +1,4 @@
-// Beside You Agenda – fețele aplicației (Cyber, Matrix, Rotițe, Birou), sunetele lor și bila de voce.
+// Agenda Beside You – fețele aplicației (Cyber, Matrix, Rotițe, Birou), sunetele lor și bila de voce.
 // Plăcile sunt pozele lui Catalin cu textele scoase; textele active se pun în perspectivă peste ele.
 (function () {
   const core = window.BYCore; if (!core) return;

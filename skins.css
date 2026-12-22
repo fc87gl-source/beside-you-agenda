@@ -2,8 +2,8 @@
 #skin{position:absolute;inset:0;z-index:5;display:none;overflow:hidden;font-family:"Open Sans",system-ui,sans-serif;color:#fff;touch-action:none}
 .phone.sk>#skin{display:block}
 .phone.sk>:is(#hots,#pans,#cats,#row,#mods,#fx,#base,.wave,#hand){display:none!important}
-.phone.sk-matrix{background-image:url(img/skins/matrix.webp)}
-.phone.sk-gears{background-image:url(img/skins/gears.webp)}
+.phone.sk-matrix{background-image:url(img/skins/matrix-agenda.webp)}
+.phone.sk-gears{background-image:url(img/skins/gears-agenda.webp)}
 .phone.sk-desk{background-image:url(img/skins/desk.webp)}
 .phone.sk .demo{bottom:.1%;font-size:1.8cqw;opacity:.55}.phone.sk #fs{bottom:0;font-size:1.8cqw;z-index:6}
 #skin button,#skin section{position:absolute;left:0;top:0;transform-origin:0 0;-webkit-tap-highlight-color:transparent;cursor:pointer}

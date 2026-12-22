@@ -1,4 +1,4 @@
-// Beside You Agenda – module noi, rubrici proprii, pictograme pentru agende noi, seif criptat.
+// Agenda Beside You – module noi, rubrici proprii, pictograme pentru agende noi, seif criptat.
 // Date demonstrative în localStorage (cheia beside-proto-x). Codex le mută în data-api.js.
 (() => {
   'use strict';

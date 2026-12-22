@@ -1,4 +1,4 @@
-// Beside You Agenda – prototype data layer and module screens.
+// Agenda Beside You – prototype data layer and module screens.
 // Data lives in this browser only (prototype). Money is kept in pence/bani (integers).
 (function () {
   const KEY = 'beside-proto-v1';

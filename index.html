@@ -6,13 +6,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Beside Agenda">
+<meta name="apple-mobile-web-app-title" content="Agenda Beside">
 <meta name="theme-color" content="#02060f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/app-192.png">
 <link rel="apple-touch-icon" href="img/app-180.png">
-<title>Beside You Agenda – prototip din pozele tale</title>
-<meta name="claude:search" content="Prototip interactiv al ecranului principal Beside You Agenda, tema Cyber holografică. Coloana de categorii, rândul de subagende și modulele sunt compuse doar din bucăți decupate din imaginile de referință. O mânuță holografică arată selecția. Asemănător unui ecran de telefon vertical cu tub luminos albastru și auriu.">
+<title>Agenda Beside You – prototip din pozele tale</title>
+<meta name="claude:search" content="Prototip interactiv al ecranului principal Agenda Beside You, tema Cyber holografică. Coloana de categorii, rândul de subagende și modulele sunt compuse doar din bucăți decupate din imaginile de referință. O mânuță holografică arată selecția. Asemănător unui ecran de telefon vertical cu tub luminos albastru și auriu.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Open+Sans:wght@500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -21,7 +21,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Open Sans",system-ui,sans-serif;overflow-x:clip}
 main{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:flex-start;padding:16px}
 .phone{position:relative;width:min(100%,430px,calc((100svh - 32px)*691/1536));aspect-ratio:691/1536;container-type:inline-size;
-  background:#030814 url(img/plate.webp) center/100% 100% no-repeat;border-radius:18px;overflow:hidden;user-select:none;touch-action:none;
+  background:#030814 url(img/plate-agenda.webp) center/100% 100% no-repeat;border-radius:18px;overflow:hidden;user-select:none;touch-action:none;
   box-shadow:0 0 0 1px #12305c,0 20px 60px #000}
 .abs{position:absolute}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
@@ -299,11 +299,11 @@ label.t{display:flex;gap:8px;align-items:center;font-size:15px;color:#c8dcef}
 .m3 span{background:none!important;text-shadow:0 0 .5cqw #000,0 0 .9cqw #000,0 0 1.4cqw #39b6ff}
 #fly .tile>b{background:none!important;text-shadow:0 0 .6cqw #000,0 0 1cqw #000,0 0 1.6cqw #39b6ff}
 </style>
-<link rel="stylesheet" href="skins.css">
+<link rel="stylesheet" href="skins.css?v=22e">
 </head>
 <body>
 <main>
-  <div class="phone" id="phone" aria-label="Ecranul principal Beside You Agenda">
+  <div class="phone" id="phone" aria-label="Ecranul principal Agenda Beside You">
     <div id="hots"></div>
     <div id="pans"></div>
     <div class="wave" id="waveL" style="left:calc(160/691*100%);top:calc(180/1536*100%);width:calc(108/691*100%);height:calc(74/1536*100%)"></div>
@@ -338,9 +338,9 @@ label.t{display:flex;gap:8px;align-items:center;font-size:15px;color:#c8dcef}
     <label class="t"><input type="checkbox" id="snd" checked> Sunete</label>
   </aside>
 </main>
-<script src="i18n.js?v=22a"></script>
-<script src="modules.js?v=22a"></script>
-<script src="extra.js?v=22b"></script>
+<script src="i18n.js?v=22e"></script>
+<script src="modules.js?v=22e"></script>
+<script src="extra.js?v=22e"></script>
 <script src="traduceri.js?v=22c"></script>
 <script src="date.js?v=22c"></script>
 <script src="ecrane.js?v=22c"></script>
@@ -894,8 +894,8 @@ window.BYCore={cats,agendas,get sel(){return sel},get act(){return act},get curM
   openAgenda(el){const g=curAg();curMod=null;return openWindow(quadOf(el),g.name,null,`<p>Agenda <b>${esc(g.name)}</b>, deschisă pe tot ecranul. Alege un modul:</p>`+BY.screen('Toate modulele',g))}};
 }
 </script>
-<script src="skins-pack.js"></script>
-<script src="skins.js"></script>
+<script src="skins-pack.js?v=22e"></script>
+<script src="skins.js?v=22e"></script>
 <script src="voice.js?v=22c"></script>
 </body>
 </html>

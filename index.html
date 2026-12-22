@@ -194,7 +194,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-rad
 #veil{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s;z-index:11}
 #veil.on{opacity:.55;pointer-events:auto}
 #fs{position:absolute;right:2%;bottom:.4%;font-size:2.1cqw;color:#9fc6e8;opacity:.85;padding:1cqw}
-#toast{position:absolute;left:50%;top:15%;transform:translateX(-50%);background:#071a38e6;border:1px solid #2f8fd8;border-radius:10px;padding:1.5cqw 3cqw;font-size:2.8cqw;opacity:0;transition:opacity .3s;z-index:10;pointer-events:none;white-space:nowrap}
+#toast{position:absolute;left:50%;top:9%;transform:translateX(-50%);background:#071a38e6;border:1px solid #2f8fd8;border-radius:10px;padding:1.5cqw 3cqw;font-size:2.8cqw;opacity:0;transition:opacity .3s;z-index:18;pointer-events:none;width:max-content;max-width:90%;box-sizing:border-box}
 #toast.on{opacity:1}
 #toast.act{pointer-events:auto}#toast button{margin-left:2cqw;background:#0b3a7a;color:#fff;border:1px solid #6cf;border-radius:8px;padding:.6cqw 2cqw;font:inherit}
 /* side notes */
@@ -341,10 +341,11 @@ label.t{display:flex;gap:8px;align-items:center;font-size:15px;color:#c8dcef}
 <script src="i18n.js?v=22e"></script>
 <script src="modules.js?v=22e"></script>
 <script src="extra.js?v=22e"></script>
-<script src="traduceri.js?v=22c"></script>
-<script src="date.js?v=22c"></script>
-<script src="ecrane.js?v=22c"></script>
-<script src="nlu.js?v=22c"></script>
+<script src="traduceri.js?v=22g"></script>
+<script src="date.js?v=22g"></script>
+<script src="ecrane.js?v=22g"></script>
+<script src="calendar.js?v=22g"></script>
+<script src="nlu.js?v=22g"></script>
 <script>
 {
 const S=691,H=1536;
@@ -437,7 +438,7 @@ const agendas={
   agendas.family.push(Object.assign(A('pets','Animale','art-family'),{img:'img/v3/animale.webp',mods:['Animale','Calendar','Cheltuieli','Notițe']}));
   agendas.goals.push(Object.assign(A('study','Studii','cat-goals'),{img:'img/v3/studii.webp',mods:['Studii','Calendar','Sarcini','Obiective','Notițe']}));
 }
-const bizMods=[['inventory','Stocuri'],['purchase','Achiziții'],['sale','Vânzări'],['clients','Clienți'],['suppliers','Furnizori'],
+const bizMods=[['inventory','Stocuri'],['calendar','Calendar'],['purchase','Achiziții'],['sale','Vânzări'],['clients','Clienți'],['suppliers','Furnizori'],
   ['profit','Profit și marjă'],['compare','Comparații'],['reports','Rapoarte PDF'],['notes','Note'],['stats','Statistici']];
 const perMods=[['calendar','Calendar'],['tasks','Sarcini'],['img:cat-lists','Liste'],['notes','Notițe'],['img:cat-journal','Jurnal'],
   ['memory','Memorie'],['goals','Obiective'],['day','Planul zilei'],['favorites','Favorite'],['apps','Toate modulele']];
@@ -541,6 +542,7 @@ function fitPanels(){document.querySelectorAll('.pan').forEach(pn=>{let guard=12
   while(pn.scrollHeight>pn.clientHeight+1&&guard--){const kv=[...pn.querySelectorAll('.kv>*')].filter(r=>r.style.display!=='none');if(kv.length>3){kv.slice(-3).forEach(r=>r.style.display='none');continue}
     const rows=[...pn.querySelectorAll('li,p:not(:first-of-type)')].filter(r=>r.style.display!=='none');const last=rows[rows.length-1];if(!last)break;last.style.display='none'}})}
 addEventListener('resize',()=>setTimeout(fitPanels,150));document.fonts&&document.fonts.ready.then(()=>setTimeout(fitPanels,50));
+const calBtn=el=>/mod-(?:day|calendar)\./.test(el.innerHTML)?'<button type="button" class="mbtn" data-open="Calendar">Deschide calendarul</button>':'';
 // hotspots in header + arrows
 const hots=[['Acasă',[250,15,445,165]],['Meniu',[22,102,79,159]],['Setări',[83,102,140,159]],['Notificări',[551,102,611,159]],['Agendele mele',[613,102,671,159]],['Asistent vocal',[136,171,558,253]],
   ['prev',[0,680,100,764]],['next',[650,686,691,766]]];
@@ -615,15 +617,18 @@ function animateQuad(a,b,ms){
     };requestAnimationFrame(step);
   });
 }
+// calendarul are nevoie de fereastră înaltă; fitWin o potrivește când se schimbă pagina într-o fereastră deschisă
+const tallWin=()=>curMod==='Calendar'||curMod==='Program';
+function sizeWin(){const q=targetQuad();fly.style.width=q[1][0]-q[0][0]+'px';fly.style.height=q[2][1]-q[0][1]+'px';return q}
+function fitWin(){if(!flyFrom)return;const h=fly.offsetHeight,q=targetQuad();if(Math.abs(h-(q[2][1]-q[0][1]))<2)return;sizeWin();fly.style.transform=homography(fly.offsetWidth,fly.offsetHeight,q)}
 function targetQuad(){
-  const W=phone.clientWidth,Hh=phone.clientHeight,w=W*.92,h=Math.min(Hh*.8,w*499/351),x=(W-w)/2,y=(Hh-h)/2;
+  const W=phone.clientWidth,Hh=phone.clientHeight,w=W*(tallWin()?.95:.92),h=tallWin()?Hh*.94:Math.min(Hh*.8,w*499/351),x=(W-w)/2,y=(Hh-h)/2;
   return [[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
 }
 const bgs=['bg-chip2','bg-circuit','bg-core','bg-neural','bg-brain','bg-lab'];let bgi=0;
 async function openWindow(fromQuad,title,icon,bodyHtml,bg){
   fly.style.setProperty('--bg',`url(img/${bg||bgs[bgi++%bgs.length]}.webp)`);sfx.open();
-  const W=phone.clientWidth*.92,Hh=Math.min(phone.clientHeight*.8,W*499/351);
-  fly.style.width=W+'px';fly.style.height=Hh+'px';
+  sizeWin();
   fly.querySelector('h2').innerHTML=(icon?`<img src="img/${icon}.png" alt="">`:'')+esc(title);
   fly.querySelector('.body').innerHTML=bodyHtml;
   flyFrom=fromQuad;fly.classList.remove('fx-zap','fx-glitch');fly.classList.add('on');veil.classList.add('on');{const k=['','fx-zap','fx-glitch'][Math.floor(Math.random()*3)];if(k){void fly.offsetWidth;fly.classList.add(k)}}
@@ -661,7 +666,7 @@ function openHeader(which,el){
     return openWindow(q,'Agendele mele','ic-emblema',body+BP.archivedHtml(),'bg-lab');}
   if(which==='Setări')return openWindow(q,'Setări','ic-setari',settingsBody(),'bg-chip2');
   if(which==='Notificări')return openWindow(q,'Notificări','ic-notificari',BP.notifHtml(),'bg-core');
-  if(which==='Meniu')return openWindow(q,'Meniu','ic-meniu','<div class="chips"><button type="button" data-h="Agendele mele">Agendele mele</button><button type="button" data-h="Notificări">Notificări</button><button type="button" data-h="Setări">Setări</button><button type="button" data-h="Asistent vocal">Asistent vocal</button><button type="button" data-h="Căutare">Căutare</button><button type="button" data-h="Rezumatul zilei">Rezumatul zilei</button><button type="button" data-open="Rezumatul săptămânii">Rezumatul săptămânii</button><button type="button" data-open="Tablou central">Tablou central</button><button type="button" data-open="Calculator">Calculator</button><button type="button" data-home>∞ Acasă</button><button type="button" data-h="Setări">🌐 <span>Limba</span></button></div>','bg-neural');
+  if(which==='Meniu')return openWindow(q,'Meniu','ic-meniu','<div class="chips"><button type="button" data-open="Calendar">Calendar</button><button type="button" data-h="Agendele mele">Agendele mele</button><button type="button" data-h="Notificări">Notificări</button><button type="button" data-h="Setări">Setări</button><button type="button" data-h="Asistent vocal">Asistent vocal</button><button type="button" data-h="Căutare">Căutare</button><button type="button" data-h="Rezumatul zilei">Rezumatul zilei</button><button type="button" data-open="Rezumatul săptămânii">Rezumatul săptămânii</button><button type="button" data-open="Tablou central">Tablou central</button><button type="button" data-open="Calculator">Calculator</button><button type="button" data-home>∞ Acasă</button><button type="button" data-h="Setări">🌐 <span>Limba</span></button></div>','bg-neural');
   if(which==='Căutare')return openWindow(q,'Căutare','ic-cautare','<form class="mform" data-form="gsearch"><input name="q" placeholder="Caută în toate agendele (și fără diacritice)" aria-label="Caută"><button type="submit" class="mbtn">Caută</button></form><div data-results></div>','bg-circuit');
   if(which==='Rezumatul zilei')return openWindow(q,'Rezumatul zilei','ic-rezumat',daySummary(),'bg-core');
   if(which==='Asistent vocal')return openWindow(q,'Asistent vocal','ic-asistent',BYVoice.windowHtml(),'bg-brain');
@@ -671,7 +676,7 @@ fly.addEventListener('click',async e=>{
   if(t.dataset.home!=null){await closeWindow();return goHome()}
   if(t.dataset.tpl!=null)return;
   if(t.dataset.sync){document.getElementById(t.dataset.sync).checked=t.checked;return}
-  if(t.dataset.new!=null){curMod=null;fly.querySelector('h2').lastChild.textContent='Agendă nouă';fly.querySelector('.body').innerHTML=newAgForm();return}
+  if(t.dataset.new!=null){curMod=null;fitWin();fly.querySelector('h2').lastChild.textContent='Agendă nouă';fly.querySelector('.body').innerHTML=newAgForm();return}
   const src=document.querySelector(`[data-hot="${t.dataset.h||''}"]`)||document.querySelector('[data-hot="Meniu"]');
   await closeWindow();
   if(t.dataset.goto){const [ci,ai]=t.dataset.goto.split(':').map(Number);await goTo(cats[ci][0],agendas[cats[ci][0]][ai].id)}
@@ -711,7 +716,7 @@ fly.addEventListener('submit',e=>{const f=e.target.closest('form[data-form]');if
     const ci=cats.findIndex(c=>c[0]===v.cat);closeWindow().then(()=>goTo(v.cat,id));sfx.tick&&sfx.tick();return}
   sfx.tick&&sfx.tick();BY.submit(f,curAg(),rerenderMod,toast)});
 fly.addEventListener('click',e=>{const t=e.target.closest('[data-toggle],[data-del],[data-copyreport],[data-open]');if(!t)return;
-  if(t.dataset.open){const n=t.dataset.open;fly.querySelector('h2').lastChild.textContent=n;fly.querySelector('.body').innerHTML=modBody(n);sfx.open();return}
+  if(t.dataset.open){const n=t.dataset.open;fly.querySelector('h2').lastChild.textContent=n;fly.querySelector('.body').innerHTML=modBody(n);fitWin();sfx.open();return}
   const r=BY.click(t,curAg(),rerenderMod);if(r==='copied')toast('Raport copiat');});
 document.getElementById('fs').addEventListener('click',async e=>{e.stopPropagation();
   try{ if(document.fullscreenElement)await document.exitFullscreen(); else await document.documentElement.requestFullscreen({navigationUI:'hide'}); }
@@ -722,7 +727,7 @@ phone.addEventListener('click',async e=>{
   if(pn){const i=+pn.dataset.pan;
     await point(pn,!useHand());
     const q=toPx(inset(panQuads[i],.04));
-    openWindow(q,pn.querySelector('h3').textContent,pn.querySelector('h3 img').getAttribute('src').slice(4,-4),`<div class="pan-copy">${pn.innerHTML.replace(/ style="display: none;"/g,'')}</div>`);return}
+    openWindow(q,pn.querySelector('h3').textContent,pn.querySelector('h3 img').getAttribute('src').slice(4,-4),`<div class="pan-copy">${pn.innerHTML.replace(/ style="display: none;"/g,'')}</div>${calBtn(pn)}`);return}
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.hot==='Asistent vocal'){BYVoice.toggle();point(b,true);return}
   await point(b,!useHand());
@@ -879,11 +884,11 @@ window.BYApp={cats,agendas,ALLMODS,IC,
   openHeader:(w,el)=>openHeader(w,el||document.querySelector(`[data-hot="${w}"]`)||document.querySelector('[data-hot="Meniu"]')),
   openSearch:async q=>{await openHeader('Căutare',document.querySelector('[data-hot="Meniu"]'));const f=fly.querySelector('form[data-form=gsearch]');if(f){f.q.value=q;f.requestSubmit()}},
   openWindow,closeWindow,isOpen:()=>!!flyFrom,
-  openModule:async n=>{const sk=window.BYSkin&&BYSkin.active();if(!flyFrom&&sk&&await BYSkin.openModule(n))return;if(flyFrom){fly.querySelector('h2').lastChild.textContent=n;fly.querySelector('.body').innerHTML=modBody(n);return}
+  openModule:async n=>{const sk=window.BYSkin&&BYSkin.active();if(!flyFrom&&sk&&await BYSkin.openModule(n))return;if(flyFrom){fly.querySelector('h2').lastChild.textContent=n;fly.querySelector('.body').innerHTML=modBody(n);fitWin();return}
     if(sk){const w=phone.clientWidth,h=phone.clientHeight;return openWindow([[w*.4,h*.45],[w*.6,h*.45],[w*.6,h*.55],[w*.4,h*.55]],n,'ic-'+(IC[n]||'toate-modulele'),modBody(n))}
     const b=[...document.querySelectorAll('.m3')].find(x=>x.dataset.mod===n);if(b){await ringTo(+b.dataset.k);if(useHand())await point(b)}
     return openWindow(quadOf(b||document.querySelector('.card.active')||document.querySelector('[data-hot="Meniu"]')),n,'ic-'+(IC[n]||'toate-modulele'),modBody(n))},
-  current:()=>curAg(),mod:()=>curMod,rerender:rerenderMod,toast,title:t=>{fly.querySelector('h2').lastChild.textContent=t},noMod:()=>{curMod=null},
+  calBtn,current:()=>curAg(),mod:()=>curMod,rerender:rerenderMod,toast,title:t=>{fly.querySelector('h2').lastChild.textContent=t},noMod:()=>{curMod=null;fitWin()},
   settings:()=>settingsBody(),
   createAgenda:v=>{const id='u'+Date.now().toString(36),g=A(id,v.name,CATART[v.cat]||'art-calendar');Object.assign(g,{custom:true,cat:v.cat,desc:v.desc||'',ini:BX.initials(v.name),fields:[],mods:v.cat==='business'?[...TEMPL['Business comercial']]:v.cat==='finance'?[...TEMPL['Financiară']]:['Calendar','Sarcini','Notițe','Liste']});agendas[v.cat].push(g);saveCustom();return id},
   refresh:full=>{if(full){for(const c in agendas)if(act[c]>=agendas[c].length)act[c]=0;placeCats();renderRow();if(window.BYSkin&&BYSkin.active())BYSkin.set(BYSkin.get(),true)}else renderPanels(cats[sel][0],curAg())}};
@@ -895,7 +900,7 @@ window.BYCore={cats,agendas,get sel(){return sel},get act(){return act},get curM
 }
 </script>
 <script src="skins-pack.js?v=22f"></script>
-<script src="skins.js?v=22f"></script>
-<script src="voice.js?v=22c"></script>
+<script src="skins.js?v=22g"></script>
+<script src="voice.js?v=22g"></script>
 </body>
 </html>

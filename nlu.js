@@ -181,6 +181,17 @@
   }
 
   // ---------- parser
+  // intervale: „de la 10 la 12”, „din 27 decembrie până pe 3 ianuarie”; free = „sunt liber mâine la 10?”
+  // [de la, la, până la (după o oră simplă), din, până (la o dată)]
+  const RNG = {
+    ro: ['(?:de la|intre) (?:ora |orele )?', '(?:pana )?(?:la|si) (?:ora |orele )?', 'pana (?:la|pe la) (?:ora |orele )?', 'din|de pe|de', 'pana (?:pe|la|in)'],
+    en: ['(?:from|between) ', '(?:to|until|till|and) ', '(?:until|till) ', 'from', 'to|until|till'],
+    de: ['(?:von|zwischen) ', '(?:bis|und) ', 'bis ', 'vom', 'bis(?: zum)?'],
+    fr: ["(?:de|entre) ", "(?:a|et|jusqu'a) ", "jusqu'a ", 'du', "au|jusqu'au"],
+    it: ['(?:dalle|tra le) (?:ore )?', '(?:alle|e le) (?:ore )?', 'fino alle ', 'dal', 'al|fino al'],
+    es: ['(?:de|desde|entre) (?:las? )?', '(?:a|hasta|y) (?:las? )?', 'hasta las? ', 'del', 'al|hasta el'],
+    pt: ['(?:das|de|desde as|entre as) ', '(?:as|a|ate as|e as) ', 'ate as ', 'de', 'a|ate'] };
+  const FREE = { ro: '(?:cand )?(?:sunt|esti) (?:liber|libera|ocupat|ocupata)|am timp(?: liber)?', en: '(?:when )?am i (?:free|busy|available)|do i have (?:free )?time', de: '(?:wann )?(?:bin ich|habe ich)(?=.* (?:frei|zeit)(?![a-z]))', fr: '(?:quand )?(?:suis-je|je suis) (?:libre|occupee?)|ai-je du temps', it: '(?:quando )?sono (?:liber[oa]|occupat[oa])|ho tempo', es: '(?:cuando )?(?:estoy (?:libre|ocupad[oa])|tengo tiempo)', pt: '(?:quando )?(?:estou (?:livre|ocupad[oa])|tenho tempo)' };
   class P {
     constructor(text, ctx) { this.lang = L[ctx.lang] ? ctx.lang : 'ro'; this.l = L[this.lang]; this.ctx = ctx; this.orig = String(text).normalize('NFC').replace(/^[\s¿¡]+/, '').trim(); this.now = ctx.now || new Date(); this.set(this.orig); }
     set(r) { this.r = r; this.f = fold(r); }
@@ -216,6 +227,13 @@
     }
     time(keep, loose = true) {
       const l = this.l; let m, h = null, mi = 0;
+      if (!keep && loose) { // interval de ore: întoarce începutul, sfârșitul rămâne în this.te
+        const R = RNG[this.lang], K = `([01]?\\d|2[0-3])(?:[:.h]([0-5]\\d)|\\s*(${l.half})|\\s*(${l.quart}))?(?:\\s*(?:uhr|h|heures?|horas?|ore|o'clock))?(?:\\s*(${l.am})|\\s*(${l.pm}))?`, no = `(?![\\d%])(?!\\s*(?:de )?(?:${CURRE})(?![a-z]))(?!\\.?\\s*(?:de )?(?:${l.mo.join('|')}))(?![\\p{L}])`;
+        const q = this.f.match(rx(`(?<![\\p{L}\\d])(?:${R[0]})${K}\\s*(?:${R[1]})${K}${no}`, 'u')) || this.f.match(rx(`(?<![\\p{L}\\d])(?:${l.at})${K}\\s*(?:${R[2]})${K}${no}`, 'u'));
+        if (q) { this.cut(q); let a = +q[1], b = +q[7]; const am = q[2] || (q[3] ? 30 : q[4] ? 15 : 0), bm = q[8] || (q[9] ? 30 : q[10] ? 15 : 0); let e = null; if (!q[5] && !q[6] && !q[11] && !q[12]) { if ((e = this.find(l.pm))) { this.cut(e); q[12] = 1; } else if ((e = this.find(l.am))) { this.cut(e); q[11] = 1; } }
+          if (q[12] && b < 12) b += 12; if (q[11] && b === 12) b = 0; if (q[6] && a < 12) a += 12; if (q[5] && a === 12) a = 0; if (q[12] && !q[5] && !q[6] && a < 12 && a + 12 < b + 1) a += 12;
+          this.te = `${pad(b)}:${pad(bm)}`; return `${pad(a)}:${pad(am)}`; }
+      }
       if ((m = this.find(`(?:${l.inn}) (?:(\\d+) (?:de )?|(?:${l.one}) ?)(?:(${l.un.m})|(${l.un.h}))`))) { const k = +(m[1] || 1), t = new Date(this.now.getTime() + k * (m[2] ? 6e4 : 36e5)); if (!keep) this.cut(m); this.relDate = iso(t); return `${pad(t.getHours())}:${pad(t.getMinutes())}`; }
       const suf = `(?:\\s*(?:uhr|h|heures?|horas?|ore|o'clock))?`, mins = `(?:\\s*(${l.half})|\\s*(${l.quart})|\\s*(${l.lessq})|[:.h ]?(?:si |and |et |e |y )?([0-5]\\d)(?![\\d%]))?`, part = `(?:\\s*(${l.am})|\\s*(${l.pm}))?`;
       m = this.f.match(rx(`(?<![\\p{L}\\d])(?:${l.at})?([01]?\\d|2[0-3])[:.h]([0-5]\\d)(?![\\d.])${suf}${part}`, 'u'));
@@ -228,6 +246,11 @@
       if (pm && g.h < 12) g.h += 12; if (am && g.h === 12) g.h = 0; if (g.mi < 0) { g.h--; g.mi += 60; } h = (g.h + 24) % 24; mi = g.mi;
       if (m && !keep) this.cut(m); return `${pad(h)}:${pad(mi)}`;
     }
+    // sfârșitul unui interval de zile, după ce ziua de început a fost scoasă
+    // ora și repetarea împreună: „în fiecare seară la 8” le are pe amândouă în „seară”
+    trep() { const r0 = this.rep(true), tm = this.time(); let rep = this.rep(); if (!rep && r0) { rep = r0; const m = this.find(this.l.everyw); if (m) this.cut(m); } return [tm, rep]; }
+    ends(end) { return { ...(this.te ? { te: this.te } : {}), ...(end ? { end } : {}) }; }
+    until(from) { const R = RNG[this.lang], l = this.l, m = from && this.f.match(rx(`(?<![\\p{L}])(?:(?:${R[3]})\\s+)?(?:${R[4]})\\s+(?=(?:el |il |le |dia )?(?:\\d{1,2}(?:st|nd|rd|th|er|\\.)?(?: of| de| di)? ?(?:${l.mo.join('|')}|[./]\\d)|(?:${l.wd.join('|')})(?![\\p{L}])))`, 'u')); if (!m) return null; const all = this.r, a = all.slice(0, m.index); this.set(all.slice(m.index + m[0].length)); const d = this.date(); if (!d || d <= from) { this.set(all); return null; } this.set((a + ' ' + this.r).replace(/\s+/g, ' ')); return d; }
     rep(keep) { const l = this.l; for (const k of ['d', 'w', 'M', 'y']) { const m = this.find(l.ev[k]); if (m) { if (!keep) this.cut(m); return k; } } for (let i = 0; i < 7; i++) { const m = this.find(`(?:${l.everyw}) (?:${l.wd[i]})`); if (m) { if (!keep) this.set(this.r.slice(0, m.index) + ' ' + this.r.slice(m.index + m[0].search(rx(l.wd[i])))); return 'w'; } } return ''; }
     period() { // interval pentru întrebări
       const l = this.l, n = this.now, y = n.getFullYear(), mo = n.getMonth(); let m; const mk = (a, b, k) => ({ from: iso(a), to: iso(b), k });
@@ -284,7 +307,7 @@
       if (this.start('cmp') || (this.has('cmp') && this.months().length > 1)) { const ms = this.months(); const ag = this.agenda(); const ind = this.has('qprofit') || /profit|gewinn|benefic|lucro|beneficio/.test(this.f) ? 'profit' : /vanz|sales|verk|vent|vend/.test(this.f) ? 'sales' : rx(l.exp).test(this.f) ? 'out' : rx(l.inc).test(this.f) ? 'in' : null; const both = this.find(l.lmth) && this.find(l.mth) || (!ms.length); return S('compare', { a: ms[0] || null, b: ms[1] || null, def: both && !ms.length, ind, agenda: ag, amb: ms.length > 1 && ms.some(x => !x.y) && ms[0].guess !== ms[1].guess }); }
       const e = this.calc(); if (e && !(prod(this.f))) return S('calc', { e });
       if ((m = this.start('mem'))) { this.cut(m); m = this.f.match(rx(`^\\s*(?:${l.that})(?:(?<=')|(?![\\p{L}]))\\s*`, 'u')); if (m) this.cut(m); const ag = this.agenda(); const t = this.clean(); return S('memory', { t, agenda: ag }, t ? [] : ['t']); }
-      if ((m = this.f.match(rx(`^\\s*(?:${l.remind})(?![\\p{L}])[ ,:]*`, 'u')))) { this.cut(m); const rep = this.rep(), ag = this.agenda(), tm = this.time(), d = this.date() || this.relDate || null; for (let i = 0; i < 2; i++) { m = this.f.match(rx(`^\\s*,?\\s*(?:${l.that})(?:(?<=')|(?![\\p{L}]))\\s*`, 'u')); if (m) this.cut(m); } if (this.lang === 'de') this.set(this.r.replace(/\bzu (?=\p{L}+\s*$)/u, '')); const t = this.clean(); return S('remind', { t, d, time: tm, rep, agenda: ag, amb: this.amb }, [...(t ? [] : ['t']), ...(tm ? [] : ['time'])]); }
+      if ((m = this.f.match(rx(`^\\s*(?:${l.remind})(?![\\p{L}])[ ,:]*`, 'u')))) { this.cut(m); const [tm, rep] = this.trep(), ag = this.agenda(), d = this.date() || this.relDate || null; for (let i = 0; i < 2; i++) { m = this.f.match(rx(`^\\s*,?\\s*(?:${l.that})(?:(?<=')|(?![\\p{L}]))\\s*`, 'u')); if (m) this.cut(m); } if (this.lang === 'de') this.set(this.r.replace(/\bzu (?=\p{L}+\s*$)/u, '')); const t = this.clean(); return S('remind', { t, d, time: tm, rep, agenda: ag, amb: this.amb }, [...(t ? [] : ['t']), ...(tm ? [] : ['time'])]); }
       { // termenele mașinii: MOT/ITP, asigurare, service, taxă de drum
         const W = p => rx(`(?<![\\p{L}])(?:${p})(?![\\p{L}])`, 'u'), F = this.f, home = W('cas\\p{L}*|locuint\\p{L}*|sanatat\\p{L}*|viat\\p{L}*|house|home|health|life|travel|haus\\p{L}*|kranken\\p{L}*|leben\\p{L}*|maison|habitation|sante|vie|abitazione|salute|vita|hogar|salud|vida|saude|calatorie').test(F);
         const K = [['MOT / ITP', "mot(?! de passe)(?:-?u(?:l|lui))?|m\\.o\\.t\\.?|itp(?:-?ul\\p{L}*)?|itv|tuv|controle technique|revisione(?: auto)?|inspecao"], ['Taxă de drum', 'taxa de drum|rovinieta|road tax|car tax|kfz-?steuer|vignette|taxe de circulation|bollo(?: auto)?|impuesto de circulacion|iuc'], ['Schimb ulei', "schimbul? de? ?ulei(?:ul(?:ui)?)?|oil change|olwechsel|vidange|cambio (?:d')? ?olio|cambio de aceite|mudanca de oleo"], ['Asigurare', 'asigurare\\p{L}*|insurance|\\p{L}*versicherung|assurance|assicurazione|seguro'], ['Service', 'service(?:-?ul)?|revizi[ae]']].find(k => W(k[1]).test(F));
@@ -322,10 +345,11 @@
       if (open) { this.cut(open); const r0 = this.r, x = this.query(S); if (x && x.intent !== 'qstock' && x.intent !== 'qlist' && !/^q(?:sales|spent)$/.test(x.intent)) return x; this.set(r0); return this.nav(S, true); }
       if ((m = this.start('tobuy'))) { this.cut(m); const ln = this.listName() || { shop: true }; const it = this.items(); if (it.length) return S('list', { items: it, list: ln }); }
       // „mâine la 10, dentist”
-      const save = this.r, tm = this.time(), d = this.date() || this.relDate || null; if (d && (tm || this.f.trim().split(/\s+/).length <= 6) || tm) { const rep = this.rep(), ag = this.agenda(), t = this.clean(); if (t) return S('event', { t, d, time: tm, rep, agenda: ag }, tm ? [] : ['time']); } this.set(save);
+      const save = this.r, [tm, rep] = this.trep(), d = this.date() || this.relDate || null, end = this.until(d); if (d && (tm || this.f.trim().split(/\s+/).length <= 6) || tm) { const ag = this.agenda(), t = this.clean(); if (t) return S('event', { t, d, time: tm, rep, agenda: ag, ...this.ends(end) }, tm || end ? [] : ['time']); } this.set(save);
       return this.nav(S, false);
     }
     query(S) {
+      const fr = this.f.match(rx(`^\\s*(?:${FREE[this.lang]})(?![\\p{L}])`, 'u')); if (fr) { this.cut(fr); const time = this.time(), d = this.date() || this.relDate || null; return S('qfree', { d, time, te: this.te || '' }); }
       const l = this.l, sq = k => this.f.match(rx(`^\\s*(?:${l[k]})(?![\\p{L}])`, 'u')); let m; const isQ = /\?\s*$/.test(this.orig); const f0 = this.r;
       const per = () => this.period();
       if (sq('qtime')) return S('qtime'); if (sq('qdate')) return S('qdate');
@@ -372,17 +396,19 @@
       if (noun('client') || (this._s = noun('supp'))) { const kind = this._s ? 'suppliers' : 'clients'; const ag = this.agenda(); const t = this.clean(); return S('person', { kind, name: t, agenda: ag }, t ? [] : ['name']); }
       if (noun('product')) { const ag = this.agenda(); const t = this.clean(); return S('product', { name: t, agenda: ag }, t ? [] : ['name']); }
       if (noun('goal')) { const a = amounts(this.f, true)[0]; let d = null; if (a) this.cut(Object.assign([this.f.slice(a.at, a.at + a.len)], { index: a.at })); d = this.date(); const ag = this.agenda(); const t = this.clean(); return S('goal', { t, target: a ? a.v : null, d, agenda: ag }, [...(t ? [] : ['t']), ...(a ? [] : ['target'])]); }
-      if (noun('task')) { const rep = this.rep(), ag = this.agenda(), tm = this.time(), d = this.date() || this.relDate || null; lit(); const t = this.clean(); return S('task', { t, d, time: tm, rep, agenda: ag, amb: this.amb }, t ? [] : ['t']); }
-      const evn = this.f.match(rx(`^\\s*(?:(?:${l.art})\\s+)*(${l.ev2})(?![\\p{L}])`, 'u')); if (evn || noun('event')) { const rep = this.rep(), ag = this.agenda(), tm = this.time(), d = this.date() || this.relDate || null; if (evn) { m = this.f.match(rx(`^\\s*(?:(?:${l.art})\\s+)+`)); if (m) this.cut(m); } const t = this.clean(); const cap = t && t[0].toUpperCase() + t.slice(1); return S('event', { t: cap, d, time: tm, rep, agenda: ag, amb: this.amb }, [...(t ? [] : ['t']), ...(d || tm ? [] : ['d']), ...(tm ? [] : ['time'])]); }
+      if (noun('task')) { const [tm, rep] = this.trep(), ag = this.agenda(), d = this.date() || this.relDate || null; lit(); const t = this.clean(); return S('task', { t, d, time: tm, rep, agenda: ag, amb: this.amb }, t ? [] : ['t']); }
+      const evn = this.f.match(rx(`^\\s*(?:(?:${l.art})\\s+)*(${l.ev2})(?![\\p{L}])`, 'u')); if (evn || noun('event')) { const [tm, rep] = this.trep(), d = this.date() || this.relDate || null, end = this.until(d), ag = this.agenda(); if (evn) { m = this.f.match(rx(`^\\s*(?:(?:${l.art})\\s+)+`)); if (m) this.cut(m); } const t = this.clean(); const cap = t && t[0].toUpperCase() + t.slice(1); return S('event', { t: cap, d, time: tm, rep, agenda: ag, amb: this.amb, ...this.ends(end) }, [...(t ? [] : ['t']), ...(d || tm ? [] : ['d']), ...(tm || end ? [] : ['time'])]); }
       if (noun('note')) { lit(); const ag = this.agenda(); const t = this.clean(); return S('note', { t, agenda: ag }, t ? [] : ['t']); }
       const nl = this.f.match(rx(`^\\s*(?:(?:${l.art})\\s+)*(?:(?:${l.isnew})\\s+)?(?:${l.list})(?![\\p{L}])(?:\\s+(?:${l.isnew}))?\\s*(?:(?:de|of|di|da|des|für|for|pentru|${l.named})(?![\\p{L}])\\s*)?`, 'u')); if (nl && !/^(?:adauga|add|pune|put)/.test(verb) || nl && this.has('isnew')) { this.cut(nl); const ag = this.agenda(); const t = this.clean(); return S('newlist', { name: t, agenda: ag }, t ? [] : ['name']); }
       const ln = this.listName(); if (ln) { const ag = this.agenda(); if (this.lang === 'de') this.set(this.r.replace(/\s+hinzu\s*$/i, '')); const it = this.items(); return S('list', { items: it, list: ln, agenda: ag }, it.length ? [] : ['items']); }
-      const save = this.r, tm = this.time(), d = this.date() || this.relDate || null, rep = this.rep(), ag = this.agenda(); if (this.lang === 'de') this.set(this.r.replace(/\s+(?:hinzu|ein)\s*$/i, ''));
-      if (tm || d || sched) { lit(); const t = this.clean(); return S('event', { t, d, time: tm, rep, agenda: ag, amb: this.amb }, [...(t ? [] : ['t']), ...(tm ? [] : ['time'])]); }
+      const inCal = this.find(`(?:${l.in}) (?:the |my |meu |mio |il |el |o |meinen |den )?(?:calendar(?:ul|io)?(?: meu)?|kalender|calendrier)`); if (inCal) this.cut(inCal);
+      const save = this.r, [tm, rep] = this.trep(), d = this.date() || this.relDate || null, end = this.until(d), ag = this.agenda(); if (this.lang === 'de') this.set(this.r.replace(/\s+(?:hinzu|ein)\s*$/i, ''));
+      if (tm || d || sched || inCal) { lit(); const t = this.clean(); return S('event', { t, d, time: tm, rep, agenda: ag, amb: this.amb, ...this.ends(end) }, [...(t ? [] : ['t']), ...(tm || end ? [] : ['time'])]); }
       if (noteVerb) { this.set(save); const g2 = this.agenda(); lit(); const t = this.clean(); return S('note', { t, agenda: g2 }, t ? [] : ['t']); }
       const it = this.items(); return S('list', { items: it, list: null, agenda: ag, guess: true }, it.length ? [] : ['items']);
     }
-    nav(S, verb) {
+    nav(S, verb) { const save = this.r, x = this.nav0(S, verb); if (x.intent !== 'nav' || x.slots.mod !== 'Calendar') return x; this.set(save); const p = this.period(); if (!p) return x; if (p.k === 'month' && !this.months().some(m => m.y)) { const n = this.now, y = n.getFullYear() + (+p.from.slice(5, 7) - 1 < n.getMonth() - 2 ? 1 : 0); p.from = y + p.from.slice(4); p.to = iso(new Date(y, +p.from.slice(5, 7), 0)); } return { ...x, slots: { ...x.slots, per: { from: p.from, to: p.to, k: p.k } } }; }
+    nav0(S, verb) {
       const l = this.l, c = this.ctx; const cur = (c.agendas || []).find(a => a.id === c.agendaId); const catW = this.find(l.cat);
       const cs = best(this.f, c.cats || [], this.lang), full = (x, n) => rx(`(?<![\\p{L}])${n.replace(/[^\p{L}\p{N} ]/gu, '.')}(?![\\p{L}])`, 'u').test(x) ? 3 : 0, bn = it => Math.max(0, ...it.names.filter(Boolean).map(n => full(this.f, fold(n))));
       if (catW && cs.length) return S('cat', { cat: cs[0].it.id });

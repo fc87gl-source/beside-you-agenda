@@ -234,7 +234,7 @@
     const own = ag().id === 'scentrique' ? scentPans() : null, src = document.querySelectorAll('#pans .pan');
     R.pans.forEach((b, i) => { b.innerHTML = own ? own[i] : (src[i]?.innerHTML || '').replace(/ style="display: ?none;?"/g, ''); const h = b.querySelector('h3'); if (h) { h.style.fontSize = ''; if (h.scrollWidth > h.clientWidth) h.style.fontSize = Math.max(7, parseFloat(getComputedStyle(h).fontSize) * h.clientWidth / h.scrollWidth - .3) + 'px'; } let g = 12; if (!own) while (b.scrollHeight > b.clientHeight + 2 && g--) { const li = [...b.querySelectorAll('li,p')].filter(x => !x.hidden); if (li.length < 2) break; li.pop().hidden = true; } });
   }
-  function openPan(b, i) { choose(); if (ag().id === 'scentrique') return openMod(b, ALIAS[i]); core.openWindow(core.quadOf(b), b.querySelector('h3')?.textContent || '', null, `<div class="pan-copy">${document.querySelectorAll('#pans .pan')[i].innerHTML.replace(/ style="display: ?none;?"/g, '')}</div>`); }
+  function openPan(b, i) { choose(); if (ag().id === 'scentrique') return openMod(b, ALIAS[i]); core.openWindow(core.quadOf(b), b.querySelector('h3')?.textContent || '', null, `<div class="pan-copy">${document.querySelectorAll('#pans .pan')[i].innerHTML.replace(/ style="display: ?none;?"/g, '')}</div>${BYApp.calBtn(document.querySelectorAll('#pans .pan')[i])}`); }
 
   // ================= rotițele: decupate din poză, se învârt pe loc
   const Cogs = (() => {

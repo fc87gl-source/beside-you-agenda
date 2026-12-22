@@ -21,7 +21,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Open Sans",system-ui,sans-serif;overflow-x:clip}
 main{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:flex-start;padding:16px}
 .phone{position:relative;width:min(100%,430px,calc((100svh - 32px)*691/1536));aspect-ratio:691/1536;container-type:inline-size;
-  background:#030814 url(img/plate-agenda.webp) center/100% 100% no-repeat;border-radius:18px;overflow:hidden;user-select:none;touch-action:none;
+  background:#030814 url(img/plate-cip.webp) center/100% 100% no-repeat;border-radius:18px;overflow:hidden;user-select:none;touch-action:none;
   box-shadow:0 0 0 1px #12305c,0 20px 60px #000}
 .abs{position:absolute}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
@@ -299,7 +299,7 @@ label.t{display:flex;gap:8px;align-items:center;font-size:15px;color:#c8dcef}
 .m3 span{background:none!important;text-shadow:0 0 .5cqw #000,0 0 .9cqw #000,0 0 1.4cqw #39b6ff}
 #fly .tile>b{background:none!important;text-shadow:0 0 .6cqw #000,0 0 1cqw #000,0 0 1.6cqw #39b6ff}
 </style>
-<link rel="stylesheet" href="skins.css?v=22e">
+<link rel="stylesheet" href="skins.css?v=22f">
 </head>
 <body>
 <main>
@@ -894,8 +894,8 @@ window.BYCore={cats,agendas,get sel(){return sel},get act(){return act},get curM
   openAgenda(el){const g=curAg();curMod=null;return openWindow(quadOf(el),g.name,null,`<p>Agenda <b>${esc(g.name)}</b>, deschisă pe tot ecranul. Alege un modul:</p>`+BY.screen('Toate modulele',g))}};
 }
 </script>
-<script src="skins-pack.js?v=22e"></script>
-<script src="skins.js?v=22e"></script>
+<script src="skins-pack.js?v=22f"></script>
+<script src="skins.js?v=22f"></script>
 <script src="voice.js?v=22c"></script>
 </body>
 </html>

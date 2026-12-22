@@ -43,6 +43,7 @@
 .sb i{width:76%;background:linear-gradient(#39f0ff,#1c6cff);box-shadow:0 0 6px #2fa8ff88;flex:0 1 auto}.sb i.m{background:linear-gradient(#ff7bff,#6a21ff);box-shadow:0 0 6px #b03cff88}.sb small{font-size:calc(var(--u)*7.6);line-height:1.15;text-align:center;overflow-wrap:anywhere;flex:none}.sb small:empty{display:none}
 .sp svg{flex:1;min-height:0;width:100%}.sp svg rect{fill:#6a35ffaa}.sp svg polyline{fill:none;stroke:#f08bff;stroke-width:1.6;vector-effect:non-scaling-stroke}.sp svg circle{fill:#fff}.sp .ax{display:flex;justify-content:space-around;font-size:calc(var(--u)*8)}
 .donut{flex:1;min-height:0;aspect-ratio:1.25;align-self:center;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,#07112c 66%,#0000 68%),conic-gradient(#2ee05a,#ffe02e calc(var(--p)*.5%),#ff8a1f calc(var(--p)*1%),#2a4cff 0,#b23cff 80%,#22d3ff)}.donut b{font-size:calc(var(--u)*17);font-weight:600}
+#skin #rain{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;mix-blend-mode:screen;filter:drop-shadow(0 0 2px #1f8dff)}
 /* cercurile de la baza feței Matrix */
 .mring{position:absolute;left:2%;right:2%;top:80.5%;height:12%;pointer-events:none}.mring i{position:absolute;inset:0;border-radius:50%;border:calc(var(--u)*2) solid #6fe3ff;opacity:0}
 .mring.go i{animation:mring .9s ease-out}.mring.go i:nth-child(2){animation-delay:.12s;border-color:#ffb93c}.mring.go i:nth-child(3){animation-delay:.24s;border-color:#b06cff}
@@ -64,9 +65,17 @@
 .folder>div::before{content:"";position:absolute;inset:4%;border:calc(var(--u)*1.4) dashed #ffd77acc;border-radius:3%}.folder>div::after{content:"";position:absolute;right:-5%;top:30%;width:6%;height:20%;background:linear-gradient(#ffd45a,#c98a1f);border-radius:0 6px 6px 0}
 .folder i{position:absolute;left:14%;right:14%;top:12%;height:27%;background:linear-gradient(#fbeee2,#ead8c8);border-radius:4px;box-shadow:0 1px 4px #0007;display:grid;place-items:center}.folder i img{width:40%;height:82%}
 .folder b{position:absolute;left:8%;right:8%;top:48%;text-align:center;font:700 calc(var(--u)*46)/1 "Playfair Display",serif;color:#ffe2a0;text-shadow:0 2px 3px #000a}
+.folder::before{content:"";position:absolute;left:7%;right:9%;top:-2.6%;height:8%;background:linear-gradient(#fffdf6,#e9dcc3);border-radius:3px 3px 0 0;box-shadow:calc(var(--u)*4) calc(var(--u)*2.5) 0 -1px #efe4cf}
+.folder.up>div{box-shadow:inset 0 0 0 calc(var(--u)*3) #0003,inset 0 0 calc(var(--u)*40) #0005,0 calc(var(--u)*46) calc(var(--u)*60) #000c}
+.df{transition:translate .16s}.df.lift{translate:0 calc(var(--u)*-9);filter:brightness(1.2)}
+.sheet{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:2px;background:radial-gradient(130% 100% at 70% 0,#fffef9,#f7efdf 75%,#e6d6bb);box-shadow:0 calc(var(--u)*4) calc(var(--u)*18) #000a}
+.sheet::before{content:"";position:absolute;inset:18% 0 6%;background:repeating-linear-gradient(#0000 0 calc(var(--u)*21),#b9a88a88 calc(var(--u)*21) calc(var(--u)*22.4))}
+.sheet[data-paper=grid]::before{inset:0;background:repeating-linear-gradient(#0000 0 calc(var(--u)*15),#7fb0d866 calc(var(--u)*15) calc(var(--u)*16)),repeating-linear-gradient(90deg,#0000 0 calc(var(--u)*15),#7fb0d866 calc(var(--u)*15) calc(var(--u)*16))}
+.sheet[data-paper=file]{background:radial-gradient(130% 100% at 70% 0,#fbf0d8,#efdcb4 70%,#d8bd88);border-top:calc(var(--u)*6) solid #b98a3d}.sheet[data-paper=cal]{border-top:calc(var(--u)*22) solid #a8232b}
+.sheet b{position:absolute;left:12%;right:6%;top:5%;font:700 calc(var(--u)*30)/1.1 "Playfair Display",serif;color:#2a1a10;white-space:nowrap}
 .knock .df{animation:knock .26s}@keyframes knock{30%{translate:0 calc(var(--u)*3)}60%{translate:0 calc(var(--u)*-1.5)}}
 /* bila de voce */
-#cyhead{position:absolute;left:calc(292/691*100%);top:calc(166/1536*100%);width:calc(120/691*100%);height:calc(88/1536*100%);z-index:4;pointer-events:none}.phone.sk>#cyhead{display:none}
+
 #orb{position:absolute;z-index:7;width:14.6cqw;aspect-ratio:1;left:50%;top:13.75%;translate:-50% -50%;border-radius:50%;perspective:60cqw;-webkit-tap-highlight-color:transparent}
 .phone.sk-matrix>#orb{top:84.8%;width:17.5cqw}.phone.sk-gears>#orb{top:92.4%;width:15.6cqw}.phone.sk-desk>#orb{left:89.5%;top:91%;width:17cqw}
 #orb .o3{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,.1,.2,1)}#orb img{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}#orb .wav{transform:rotateY(180deg)}

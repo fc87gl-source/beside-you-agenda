@@ -131,6 +131,7 @@
     g.pans.forEach((q, i) => { const b = el('sp', '', 'section'); b.tabIndex = 0; b.setAttribute('role', 'button'); place(b, q); b.onclick = () => openPan(b, i); b.onkeydown = e => { if (e.key === 'Enter') b.click(); }; root.append(b); R.pans.push(b); });
     HOT[skin].forEach(([b, n]) => hotspot(b, n, e => { choose(); core.openHeader(n, e); }));
     dragColumn(R.col);
+    if (skin === 'matrix') { const c = document.createElement('canvas'); c.id = 'rain'; root.append(c); Rain.init(c); requestAnimationFrame(() => Rain.draw()); }
   }
   // sunt 12 categorii și mai puține locuri în poză: lista se trage cu degetul, cu rotița mouse-ului sau din săgeată
   function roller(btns, b, draw, order) {
@@ -182,10 +183,31 @@
   }
   async function stepAg(d) { const n = list().length; if (n < 2) return; if (skin === 'gears') Cogs.spin(d * 60); else choose(); root.classList.add('swap'); await wait(calm() ? 0 : 170); core.set(core.sel, mod(ai() + d, n)); refresh(true); root.classList.remove('swap'); }
   function openAgenda(b) { choose(); core.openAgenda(b); }
-  const openMod = (b, name) => core.openModule(b, name);
+  const openMod = (b, name) => skin === 'desk' && !calm() && !core.flyOpen ? pullSheet(name) : core.openModule(b, name);
   // coloana urmărește degetul
   let grab = null; // {y, step, fn, moved}: tragerea începută pe coloană, pe categorii sau pe etichetele din sertar
   const grabOn = (e, step, fn) => e.addEventListener('pointerdown', v => { grab = { y: v.clientY, step, fn, moved: false }; });
+  // ploaia de cifre a feței Matrix: cade peste tot ecranul, în față; peste texte e mai stinsă, ca să se citească
+  const Rain = {
+    init(c) { this.c = c; this.x = c.getContext('2d'); this.size(); },
+    size() {
+      const c = this.c, d = Math.min(2, devicePixelRatio || 1), W = phone.clientWidth, H = phone.clientHeight; this.d = d; c.width = W * d; c.height = H * d; this.f = Math.max(9, kx * 16); this.n = Math.ceil(W / (this.f * 1.05)); this.rows = Math.ceil(H / this.f);
+      this.cols = Array.from({ length: this.n }, (_, i) => this.drop(i, true)); this.dim = null;
+    },
+    drop(i, any) { const len = 14 + Math.random() * 22 | 0; return { x: (i + .5) * this.f * 1.05, y: any ? Math.random() * (this.rows + len) : -Math.random() * 8, v: .28 + Math.random() * .5, len, seed: Math.random() * 1e4 | 0 }; },
+    // harta de lumină: 1 pe fundal, puțin peste butoane, panouri și siglă
+    map() { const pr = phone.getBoundingClientRect(), m = new Float32Array(this.n * this.rows).fill(1), put = (l, t, w, h, a) => { for (let i = 0; i < this.n; i++) { const x = (i + .5) * this.f * 1.05; if (x < l - 4 || x > l + w + 4) continue; for (let r = Math.max(0, t / this.f | 0); r <= Math.min(this.rows - 1, (t + h) / this.f | 0); r++) m[r * this.n + i] = a; } };
+      for (const e of root.querySelectorAll('.sc,.scard,.sp')) { const b = e.getBoundingClientRect(); if (b.width) put(b.left - pr.left, b.top - pr.top, b.width, b.height, .42); }
+      for (const q of GEO.matrix.mods) put(q[0] * kx, q[1] * ky, (q[2] - q[0]) * kx, (q[3] - q[1]) * ky, .4); put(150 * kx, 12 * ky, 290 * kx, 110 * ky, .22); this.dim = m; },
+    draw(step) {
+      const { x, d, f } = this; if (!this.dim) this.map(); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, phone.clientWidth, phone.clientHeight); x.font = `700 ${f}px "Courier New",monospace`; x.textAlign = 'center';
+      this.cols.forEach((c, i) => {
+        if (step) { c.y += c.v; if (c.y - c.len > this.rows) this.cols[i] = c = this.drop(i); } const top = Math.floor(c.y);
+        for (let k = 0; k < c.len; k++) { const r = top - k; if (r < 0 || r >= this.rows) continue; const a = (1 - k / c.len) * this.dim[r * this.n + i]; x.fillStyle = k ? `rgba(54,176,255,${(a * .95).toFixed(2)})` : `rgba(226,250,255,${Math.min(1, a * 1.15).toFixed(2)})`; x.fillText((c.seed * (r + 7) + (k < 2 ? top : 0)) % 7 % 2 ? '1' : '0', c.x, (r + 1) * f); }
+      });
+    },
+  };
+  setInterval(() => { if (skin === 'matrix' && Rain.c && !core.flyOpen && !document.hidden && !calm()) Rain.draw(true); }, 1000 / 18);
   function dragColumn(c) {
     grabOn(c, 46, d => turn(-d));
     let acc = 0; c.addEventListener('wheel', e => { e.preventDefault(); acc += e.deltaY; if (Math.abs(acc) > 40) { turn(Math.sign(acc)); acc = 0; } }, { passive: false });
@@ -266,7 +288,7 @@
     N.next = el('sh tab', '›'); N.next.setAttribute('aria-label', 'Pagina următoare'); N.next.style.cssText = `left:${540 * kx}px;top:${386 * ky}px;width:${36 * kx}px;height:${66 * ky}px`; N.next.onclick = () => flip(1); N.R.append(N.next);
     N.prev = el('sh tab', '‹'); N.prev.setAttribute('aria-label', 'Pagina anterioară'); N.prev.style.cssText = `left:${38 * kx}px;top:${350 * ky}px;width:${36 * kx}px;height:${74 * ky}px`; N.prev.onclick = () => flip(-1); N.L.append(N.prev);
     g.drawer.forEach((q, i) => { const b = el('df'); place(b, q); b.onclick = () => pickCat(b.dataset.id); root.append(b); N.tabs.push(b); });
-    N.folder = el('folder', '<div><i></i><b></b></div>', 'div'); N.folder.hidden = true; N.air.append(N.folder); root.append(N.air);
+    N.folder = el('folder', '<div><i></i><b></b></div>', 'div'); N.folder.hidden = true; N.sheet = el('sheet', '', 'div'); N.sheet.hidden = true; N.air.append(N.folder, N.sheet); root.append(N.air);
     N.brass = el('brass'); place(N.brass, g.brass); N.brass.innerHTML = `<span>${L('Meniu')}</span>`; N.brass.onclick = () => { snd.thud(); core.openHeader('Meniu', N.brass); }; root.append(N.brass);
     hotspot([48, 1204, 230, 1272], 'Meniu', e => { snd.thud(); core.openHeader('Meniu', e); });
     roller(N.tabs, [306, 1086, 366, 1122], drawTabs, DESK_ORDER);
@@ -301,8 +323,27 @@
     const q = px(RIGHT), edge = px([SPINE[0], [SPINE[0][0] + 1, SPINE[0][1]], [SPINE[1][0] + 1, SPINE[1][1]], SPINE[1]]); N.air.style.clipPath = ''; N.folder.hidden = false;
     await anim(240, t => setFolder(mixQ(edge, q, Math.max(.02, t)))); N.R.style.visibility = 'hidden'; snd.thud();
   }
-  async function storeFolder(id) { const s = slot(id), q = px(RIGHT); snd.slide(); await anim(420, t => setFolder(mixQ(q, s.up, t))); clipAt(s); await anim(300, t => setFolder(mixQ(s.up, s.down, t))); N.folder.hidden = true; snd.thud(); drawer(); }
-  async function pullFolder(id) { const s = slot(id), q = px(RIGHT); dress(id); clipAt(s); setFolder(s.down); N.folder.hidden = false; snd.slide(); await anim(320, t => setFolder(mixQ(s.down, s.up, t))); N.air.style.clipPath = ''; await anim(430, t => setFolder(mixQ(s.up, q, t))); snd.thud(); }
+  // pe drum dosarul e ridicat spre tine: mai mare, drept, apoi se așază pe birou
+  const lifted = (cx, cy, w) => px([[cx - w / 2, cy - w * .64], [cx + w / 2, cy - w * .66], [cx + w / 2, cy + w * .62], [cx - w / 2, cy + w * .64]]);
+  const path = (a, m, b, t) => mixQ(mixQ(a, m, t), mixQ(m, b, t), t);
+  async function storeFolder(id) { const s = slot(id), q = px(RIGHT); snd.slide(); N.folder.classList.add('up'); await anim(560, t => setFolder(path(q, lifted(330, 420, 330), s.up, t))); clipAt(s); N.folder.classList.remove('up'); await anim(380, t => setFolder(mixQ(s.up, s.down, t))); N.folder.hidden = true; snd.thud(); drawer(); }
+  async function pullFolder(id) {
+    const s = slot(id), q = px(RIGHT), tab = N.tabs.find(b => b.dataset.id === id); dress(id); tab && tab.classList.add('lift'); await wait(calm() ? 0 : 120);
+    clipAt(s); setFolder(s.down); N.folder.hidden = false; snd.slide(); await anim(620, t => setFolder(mixQ(s.down, s.up, t))); N.air.style.clipPath = ''; N.folder.classList.add('up'); tab && tab.classList.remove('lift');
+    await anim(760, t => setFolder(path(s.up, lifted(330, 470, 400), q, t))); N.folder.classList.remove('up'); snd.thud(); await wait(calm() ? 0 : 160);
+  }
+  // o pagină: foaia iese din dosar, în spatele paginii din dreapta, apoi vine spre tine; la închidere intră la loc
+  const topEdge = () => { const [a, b] = RIGHT, m = (b[1] - a[1]) / (b[0] - a[0]), y = x => (a[1] + (x - a[0]) * m + 6) * ky; N.air.style.clipPath = `polygon(0 0,100% 0,100% ${y(GEO.desk.w)}px,0 ${y(0)}px)`; };
+  const setSheet = q => { const w = 300 * kx, h = 430 * kx; N.sheet.style.width = w + 'px'; N.sheet.style.height = h + 'px'; N.sheet.style.transform = homography(w, h, q); };
+  const sheetIn = () => px([[268, 246], [488, 220], [540, 470], [320, 505]]), sheetOut = () => px([[262, 26], [492, 26], [492, 356], [262, 356]]);
+  let sheetBack = false, sheetNo = 0;
+  async function pullSheet(name) {
+    if (!N.sheet) return core.openModule(N.tiles[0], name); N.sheet.dataset.paper = PAPER[name] || 'note'; N.sheet.innerHTML = `<b>${esc(short(name))}</b>`;
+    sheetNo++; topEdge(); setSheet(sheetIn()); N.sheet.hidden = false; snd.slide(); await anim(520, t => setSheet(mixQ(sheetIn(), sheetOut(), t))); snd.paper();
+    const o = sheetOut(), r = phone.getBoundingClientRect(), box = { getBoundingClientRect: () => ({ left: r.left + o[0][0], top: r.top + o[0][1], width: o[1][0] - o[0][0], height: o[2][1] - o[0][1] }) };
+    N.air.style.clipPath = ''; const p = core.openModule(box, name); sheetBack = true; requestAnimationFrame(() => requestAnimationFrame(() => N.sheet.hidden = true)); return p;
+  }
+  new MutationObserver(async () => { if (!sheetBack || fly.classList.contains('on')) return; sheetBack = false; if (skin !== 'desk' || busy || !N.sheet) return; const no = ++sheetNo; topEdge(); setSheet(sheetOut()); N.sheet.hidden = false; snd.slide(); await anim(340, t => no === sheetNo && setSheet(mixQ(sheetOut(), sheetIn(), t))); if (no === sheetNo) { N.sheet.hidden = true; N.air.style.clipPath = ''; } }).observe(fly, { attributes: true, attributeFilter: ['class'] });
   async function openBook() {
     const q = px(RIGHT), edge = px([SPINE[0], [SPINE[0][0] + 1, SPINE[0][1]], [SPINE[1][0] + 1, SPINE[1][1]], SPINE[1]]); N.R.style.visibility = ''; snd.flap(); await anim(240, t => setFolder(mixQ(q, edge, Math.min(.98, t)))); N.folder.hidden = true;
     N.L.style.visibility = ''; hinge(N.L, 90); await anim(280, t => hinge(N.L, 90 - 90 * t)); N.L.style.transform = ''; snd.paper();
@@ -310,17 +351,16 @@
   function drawer() { if (calm()) return; root.classList.remove('knock'); void root.offsetWidth; root.classList.add('knock'); }
   async function deskCat(id, a) {
     const ci = core.cats.findIndex(c => c[0] === id); if (busy) return; if (id === cid()) { if (a != null && a !== ai()) { await turnPage(() => { core.set(ci, a); page = 0; drawDesk(); }); } else drawer(), snd.thud(); return; }
-    busy = true; root.classList.add('moving');
+    busy = true; sheetNo++; N.sheet.hidden = true; root.classList.add('moving');
     try {
       const old = cid(); await closeBook(old); await storeFolder(old);
-      core.set(ci, a); page = 0; drawDesk(); await wait(calm() ? 0 : 90); await pullFolder(id); await openBook();
+      core.set(ci, a); page = 0; drawDesk(); await wait(calm() ? 0 : 40); await pullFolder(id); await openBook();
     } finally { N.air.style.clipPath = ''; N.folder.hidden = true; N.L.style.visibility = N.R.style.visibility = ''; N.L.style.transform = ''; root.classList.remove('moving'); busy = false; }
   }
 
   // ================= bila de voce: microfon auriu când asculți, undă violet când vorbește agenda
   const orb = el('', `<i class="halo"></i><span class="o3"><img class="mic" src="${DIR}orb-mic.webp" alt="" draggable="false"><img class="wav" src="${DIR}orb-wave.webp" alt="" draggable="false"></span>`); orb.id = 'orb';
-  const patch = document.createElement('img'); patch.id = 'cyhead'; patch.alt = ''; patch.src = DIR + 'cy-head.webp';
-  phone.insertBefore(patch, document.getElementById('hand')); phone.insertBefore(orb, document.getElementById('hand'));
+  phone.insertBefore(orb, document.getElementById('hand'));
   const voice = () => window.BYVoice || window.BV;
   orb.addEventListener('click', e => { e.stopPropagation(); const v = voice(); if (skin === 'gears') Cogs.spin(50); v && v.toggle ? v.toggle() : core.talk(); });
   let vs = 'idle'; function vstate(s) { vs = s || 'idle'; orb.dataset.s = vs; orb.style.setProperty('--lv', 0); }

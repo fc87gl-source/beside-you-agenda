@@ -1,5 +1,17 @@
 // Traducerile textelor noi (ecrane și asistentul vocal): ro → en, de, fr, it, es, pt
 addI18n({
+  "Expiră în curând": "Expiring soon|Läuft bald ab|Expire bientôt|In scadenza|Caduca pronto|Expira em breve",
+  "Am notat: {n} expiră {d}. Îl vezi de acum la Notificări.": "Noted: {n} expires {d}. You can see it in Notifications from now on.|Notiert: {n} läuft ab: {d}. Du siehst es ab jetzt unter Benachrichtigungen.|Noté : {n} expire {d}. Tu le vois dès maintenant dans les notifications.|Annotato: {n} scade {d}. Lo vedi già nelle notifiche.|Anotado: {n} caduca {d}. Ya lo ves en Notificaciones.|Anotado: {n} expira {d}. Já o vês nas Notificações.",
+  "a expirat": "expired|abgelaufen seit|a expiré|è scaduto|caducó|expirou",
+  "peste": "in|in|dans|tra|en|em",
+  "kilometrajul a fost depășit": "mileage exceeded|Kilometerstand überschritten|kilométrage dépassé|chilometraggio superato|kilometraje superado|quilometragem ultrapassada",
+  "Reînnoit": "Renewed|Erneuert|Renouvelé|Rinnovato|Renovado|Renovado",
+  "următorul termen": "next due date|nächster Termin|prochaine échéance|prossima scadenza|próximo vencimiento|próximo prazo",
+  "Pentru care mașină?": "For which car?|Für welches Auto?|Pour quelle voiture ?|Per quale auto?|¿Para qué coche?|Para que carro?",
+  "Pe ce dată expiră?": "What date does it expire?|An welchem Datum läuft es ab?|À quelle date expire-t-il ?|In che data scade?|¿En qué fecha caduca?|Em que data expira?",
+  "Pe ce dată a expirat? Poți spune și „azi”.": "What date did it expire? You can also say “today”.|An welchem Datum ist es abgelaufen? Du kannst auch „heute“ sagen.|À quelle date a-t-il expiré ? Tu peux aussi dire « aujourd'hui ».|In che data è scaduto? Puoi dire anche «oggi».|¿En qué fecha caducó? También puedes decir «hoy».|Em que data expirou? Também podes dizer «hoje».",
+  "Am notat: {n} a expirat {d}. Îți amintesc până îl reînnoiești.": "Noted: {n} expired {d}. I will remind you until you renew it.|Notiert: {n} ist abgelaufen ({d}). Ich erinnere dich, bis es erneuert ist.|Noté : {n} a expiré {d}. Je te le rappelle jusqu'au renouvellement.|Annotato: {n} è scaduto {d}. Te lo ricordo finché non lo rinnovi.|Anotado: {n} caducó {d}. Te lo recordaré hasta que lo renueves.|Anotado: {n} expirou {d}. Vou lembrar-te até o renovares.",
+  "Am notat: {n} expiră {d}. Te anunț cu 30 de zile înainte, cu 7 zile înainte și în ziua respectivă.": "Noted: {n} expires {d}. I will tell you 30 days before, 7 days before and on the day.|Notiert: {n} läuft ab: {d}. Ich melde mich 30 Tage vorher, 7 Tage vorher und am selben Tag.|Noté : {n} expire {d}. Je te préviens 30 jours avant, 7 jours avant et le jour même.|Annotato: {n} scade {d}. Ti avviso 30 giorni prima, 7 giorni prima e il giorno stesso.|Anotado: {n} caduca {d}. Te aviso 30 días antes, 7 días antes y el mismo día.|Anotado: {n} expira {d}. Aviso-te 30 dias antes, 7 dias antes e no próprio dia.",
   "buc.": "pcs|Stk.|pcs|pz.|uds.|un.",
   "Vorbește cu Andrei": "Talk to Andrei|Mit Andrei sprechen|Parler à Andrei|Parla con Andrei|Habla con Andrei|Fala com o Andrei",
   "Fără repetare": "No repeat|Keine Wiederholung|Sans répétition|Nessuna ripetizione|Sin repetición|Sem repetição",

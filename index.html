@@ -14,7 +14,7 @@
 <title>Beside You Agenda – prototip din pozele tale</title>
 <meta name="claude:search" content="Prototip interactiv al ecranului principal Beside You Agenda, tema Cyber holografică. Coloana de categorii, rândul de subagende și modulele sunt compuse doar din bucăți decupate din imaginile de referință. O mânuță holografică arată selecția. Asemănător unui ecran de telefon vertical cu tub luminos albastru și auriu.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Open+Sans:wght@500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--gold:#ffdb8a;--ink:#eaf6ff;--bg:#02060f}
 *{box-sizing:border-box;min-width:0}
@@ -299,6 +299,7 @@ label.t{display:flex;gap:8px;align-items:center;font-size:15px;color:#c8dcef}
 .m3 span{background:none!important;text-shadow:0 0 .5cqw #000,0 0 .9cqw #000,0 0 1.4cqw #39b6ff}
 #fly .tile>b{background:none!important;text-shadow:0 0 .6cqw #000,0 0 1cqw #000,0 0 1.6cqw #39b6ff}
 </style>
+<link rel="stylesheet" href="skins.css">
 </head>
 <body>
 <main>
@@ -671,7 +672,7 @@ function openHeader(which,el){
   if(which==='Agendele mele'){
     const body='<div class="chips"><button type="button" data-new class="mbtn">+ Creează agendă nouă</button></div><input class="minput" data-filter placeholder="Caută o agendă…" aria-label="Caută o agendă">'+cats.map(([id,name],ci)=>`<div data-grp><p style="margin:0"><b>${esc(name)}</b></p><div class="chips">${agendas[id].map((a,ai)=>`<button type="button" data-goto="${ci}:${ai}">${esc(a.name)}</button>`).join('')}</div></div>`).join('');
     return openWindow(q,'Agendele mele','ic-agende',body,'bg-lab');}
-  if(which==='Setări')return openWindow(q,'Setări','ic-setari',`<label><input type="checkbox" data-sync="snd" ${soundOn()?'checked':''}> Sunete</label><label><input type="checkbox" data-sync="handTap" ${useHand()?'checked':''}> Mânuța la atingere</label><label class="lb">Limba<select data-lang aria-label="Limba">${LANGS.map(l=>`<option value="${l}" ${l===getLang()?'selected':''} data-noi18n>${LANG_NAMES[l]}</option>`).join('')}</select></label><p>Temă: Cyber</p><p class="note">Tema Warm vine mai târziu.</p>`,'bg-chip2');
+  if(which==='Setări')return openWindow(q,'Setări','ic-setari',`<label><input type="checkbox" data-sync="snd" ${soundOn()?'checked':''}> Sunete</label><label><input type="checkbox" data-sync="handTap" ${useHand()?'checked':''}> Mânuța la atingere</label><label class="lb">Limba<select data-lang aria-label="Limba">${LANGS.map(l=>`<option value="${l}" ${l===getLang()?'selected':''} data-noi18n>${LANG_NAMES[l]}</option>`).join('')}</select></label>${window.BYSkin?BYSkin.picker():''}`,'bg-chip2');
   if(which==='Notificări')return openWindow(q,'Notificări','ic-notificari','<ul class="list">'+BY.lowStock('scentrique').map(p=>`<li>Stoc ${esc(p.name)}: doar ${p.qty} buc.<small>azi</small></li>`).join('')+'<li class="g">Raport lunar de trimis<small>vineri</small></li><li>Service mașină<small>12 ian.</small></li></ul>','bg-core');
   if(which==='Meniu')return openWindow(q,'Meniu','ic-meniu','<div class="chips"><button type="button" data-h="Agendele mele">Agendele mele</button><button type="button" data-h="Notificări">Notificări</button><button type="button" data-h="Setări">Setări</button><button type="button" data-h="Asistent vocal">Asistent vocal</button><button type="button" data-h="Căutare">Căutare</button><button type="button" data-h="Rezumatul zilei">Rezumatul zilei</button><button type="button" data-open="Rezumatul săptămânii">Rezumatul săptămânii</button><button type="button" data-home>∞ Acasă</button><button type="button" data-h="Setări">🌐 <span>Limba</span></button></div>','bg-neural');
   if(which==='Căutare')return openWindow(q,'Căutare','ic-cautare','<form class="mform" data-form="gsearch"><input name="q" placeholder="Caută în toate agendele (și fără diacritice)" aria-label="Caută"><button type="submit" class="mbtn">Caută</button></form><div data-results></div>','bg-circuit');
@@ -877,7 +878,7 @@ function bolt(a,b,col){const W=phone.clientWidth,Hp=phone.clientHeight;fxSvg.set
   const d=boltPath(x0,y0,x1,y1,12,W*.03);g.innerHTML=`<path d="${d}" stroke="${col}" stroke-width="${W*.03}" opacity=".45" style="filter:blur(${W*.01}px)"/><path d="${d}" stroke="#ffffff" stroke-width="${W*.006}"/><path d="${boltPath(x0,y0,x1,y1,7,W*.03)}" stroke="${col}" stroke-width="${W*.007}"/>`;
   fxSvg.append(g);setTimeout(()=>g.remove(),480)}
 const fxSpots=[[[120,412],[262,520]],[[570,412],[430,520]],[[110,560],[262,600]],[[580,560],[430,600]],[[120,1212],[262,1270]],[[570,1212],[430,1270]],[[345,1290],[345,1450]],[[210,235],[300,300]],[[480,235],[390,300]],[[40,640],[236,700]],[[650,640],[454,700]]];
-function randomFx(){if(flyFrom||calm()||document.hidden)return;const r=Math.random();
+function randomFx(){if(flyFrom||(window.BYSkin&&BYSkin.active())||calm()||document.hidden)return;const r=Math.random();
   if(r<.4){const [a,b]=fxSpots[Math.floor(Math.random()*fxSpots.length)];const col=Math.random()<.5?'#6fe3ff':'#ffcf6e';bolt(a,b,col);if(Math.random()<.5)setTimeout(()=>bolt(a,b,col),160);sfx.zap&&soundOn()&&noise(.12,4000,7000,.02)}
   else if(r<.65){const el=[...document.querySelectorAll('.pan')][Math.floor(Math.random()*6)];if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),450)}}
   else if(r<.8){const el=[...document.querySelectorAll('.card:not(.active),.m3:not(.front)')];const e2=el[Math.floor(Math.random()*el.length)];if(e2){e2.classList.remove('glitch');void e2.offsetWidth;e2.classList.add('glitch');setTimeout(()=>e2.classList.remove('glitch'),520)}}
@@ -931,6 +932,7 @@ function talk(){
 // simulated voice commands: hand shows each step
 const catEl=id=>catEls[cats.findIndex(c=>c[0]===id)];
 async function goTo(catId,agId){
+  if(window.BYSkin&&BYSkin.active())return BYSkin.goTo(catId,agId);
   toast('Ascult…');
   const ci=cats.findIndex(c=>c[0]===catId);
   if(sel!==ci){
@@ -954,7 +956,14 @@ phone.tabIndex=0;
 {const h=cats.findIndex(c=>c[0]===location.hash.slice(1));if(h>=0)sel=h;}
 placeCats();renderRow();
 new ResizeObserver(()=>{layoutPanels()}).observe(phone);
+// starea internă folosită de skins.js (celelalte fețe)
+window.BYCore={cats,agendas,get sel(){return sel},get act(){return act},get curMod(){return curMod},get flyOpen(){return !!flyFrom},soundOn,ac,toast,quadOf,openHeader,openWindow,closeWindow,talk,
+  set(ci,ai){sel=ci;if(ai!=null)act[cats[ci][0]]=ai;placeCats();renderRow()},
+  openModule(el,name){return openWindow(quadOf(el),name,'ic-'+(IC[name]||'toate-modulele'),modBody(name))},
+  openAgenda(el){const g=curAg();curMod=null;return openWindow(quadOf(el),g.name,null,`<p>Agenda <b>${esc(g.name)}</b>, deschisă pe tot ecranul. Alege un modul:</p>`+BY.screen('Toate modulele',g))}};
 }
 </script>
+<script src="skins-pack.js"></script>
+<script src="skins.js"></script>
 </body>
 </html>

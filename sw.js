@@ -7,6 +7,6 @@ self.addEventListener('fetch', e => {
   const keep = r => { if (r.ok) { const c = r.clone(); e.waitUntil(caches.open(C).then(x => x.put(e.request, c)).catch(() => { })); } return r; };
   // imaginile și cititorul de text nu se schimbă des: din copie, împrospătate în fundal
   if (/\/(?:img|ocr)\//.test(u.pathname)) { e.respondWith(caches.match(e.request).then(h => { const n = fetch(e.request).then(keep); if (h) { e.waitUntil(n.catch(() => { })); return h; } return n; })); return; }
-  e.respondWith(fetch(e.request).then(keep).catch(async () => (await caches.match(e.request, { ignoreSearch: true })) || (e.request.mode === 'navigate' && await caches.match('./')) || Response.error()));
+  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(keep).catch(async () => (await caches.match(e.request, { ignoreSearch: true })) || (e.request.mode === 'navigate' && await caches.match('./')) || Response.error()));
 });
 self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil(self.clients.matchAll({ type: 'window' }).then(c => c[0] ? c[0].focus() : self.clients.openWindow('./'))); });

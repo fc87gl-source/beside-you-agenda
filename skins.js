@@ -299,9 +299,11 @@
     p2.style.cssText = `left:${(x0 + dx) * kx}px;top:${(y0 + dy) * ky}px;width:${(x1 - x0) * kx}px;height:${(y1 - y0) * ky}px;background-size:${g.w * kx}px ${g.h * ky}px;background-position:${-x0 * kx}px ${-y0 * ky}px;clip-path:polygon(${[[63, 1149], [73, 1141], [197, 1160], [209, 1168], [207, 1211], [196, 1215], [74, 1195], [63, 1186]].map(([x, y]) => `${(x - x0) * kx}px ${(y - y0) * ky}px`)})`; root.append(p2);
     N.set = el('brass'); place(N.set, g.brass.map(([x, y]) => [x + dx, y + dy])); N.set.innerHTML = `<span>${L('Setări')}</span>`; N.set.onclick = () => { snd.thud(); core.openHeader('Setări', N.set); }; root.append(N.set); requestAnimationFrame(() => [N.brass, N.set].forEach(b => fit(b, .94)));
     hotspot([48, 1204, 230, 1272], 'Meniu', e => { snd.thud(); core.openHeader('Meniu', e); });
-    const bk = el('dtop l', `<b aria-hidden="true">‹</b><span>${L('Înapoi')}</span>`), st = el('dtop r', `<img src="img/ic-setari.png" alt="" draggable="false"><span>${L('Setări')}</span>`);
+    // zona de sus, ca la celelalte teme: Înapoi, Meniu, Notificări, Setări
+    const bar = el('dbar', '', 'div'), top = (c, h, name) => { const b = el('dtop ' + c, h); b.setAttribute('aria-label', L(name)); if (name !== 'Înapoi') b.onclick = () => { snd.thud(); core.openHeader(name, b); }; bar.append(b); return b; };
+    const pic = n => `<img src="img/ic-${n}.png" alt="" draggable="false">`, bk = top('l', `<b aria-hidden="true">‹</b><span>${L('Înapoi')}</span>`, 'Înapoi');
+    top('m', `${pic('meniu')}<span>${L('Meniu')}</span>`, 'Meniu'); top('n', pic('notificari'), 'Notificări'); top('r', `${pic('setari')}<span>${L('Setări')}</span>`, 'Setări'); root.append(bar);
     bk.onclick = async () => { snd.paper(); if (busy || stepBack()) return; const h = cid() === 'business' && ag().id === 'scentrique'; if (h) core.toast(L('Ești pe prima pagină')); else { going = true; try { await BF.goTo('business', 'scentrique'); } finally { going = false; } } };
-    st.onclick = () => { snd.thud(); core.openHeader('Setări', st); }; root.append(bk, st);
     roller(N.tabs, [306, 1086, 366, 1122], drawTabs, DESK_ORDER);
   }
   // un pas înapoi pe Birou: agenda deschisă înainte; false dacă nu mai e niciuna

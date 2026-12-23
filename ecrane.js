@@ -207,6 +207,12 @@
   function badge() { const n = Date.now(), k = D.reminders(n - 3 * 864e5, n).filter(r => !r.read).length; const h = document.querySelector('[data-hot="Notificări"]'); if (h) { let b = h.querySelector('.pbadge'); if (!k) b?.remove(); else { if (!b) { b = document.createElement('i'); b.className = 'pbadge'; h.append(b); } b.textContent = k; } } }
   setInterval(tick, 15000); setTimeout(tick, 2500); window.addEventListener('by-data', () => setTimeout(badge, 50)); window.addEventListener('by-full', () => toast(T('Memoria aplicației e plină. Fă o copie de siguranță și șterge din documente.')));
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+  // versiunea nouă de pe site se ia singură: la deschidere și la revenirea în aplicație, niciodată peste o fereastră deschisă
+  if (location.protocol === 'https:' && self === top && /github\.io$/.test(location.hostname)) {
+    const ver = s => (s.match(/skins\.js\?v=\w+/) || [''])[0], mine = ver(document.documentElement.outerHTML);
+    const look = async () => { try { const v = ver(await (await fetch('./index.html', { cache: 'no-store' })).text()); if (v && v !== mine && !window.BYCore?.flyOpen && !document.hidden && sessionStorage.getItem('beside-nou') !== v) { sessionStorage.setItem('beside-nou', v); location.reload(); } } catch { } };
+    setTimeout(look, 4000); document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); });
+  }
 
   // ---------- panourile laterale pe date reale
   function panels(g, pan, ring) { const li = (t, s, c = '') => `<li class="${c}">${esc(t)}<small>${esc(s || '')}</small></li>`, none = t => `<ul class="list"><li>${esc(t)}</li></ul>`; A(g.id); const d = D.day(today(), g.id), plan = [...d.ev.map(e => li(e.x.t, e.x.time, 'g')), ...d.tk.map(t => li(t.x.t, t.x.time)), ...d.due.map(x => li(x.t, ''))]; const pl = pan('Planul zilei', 'mod-day', plan.length ? `<ul class="list">${plan.slice(0, 4).join('')}</ul>` : none('Nimic azi')); const i = has(g), c = D.cur(g.id), a = A(g.id);

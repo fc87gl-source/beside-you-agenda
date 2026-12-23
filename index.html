@@ -303,7 +303,7 @@ label.t{display:flex;gap:8px;align-items:center;font-size:15px;color:#c8dcef}
 .m3 span{background:none!important;text-shadow:0 0 .5cqw #000,0 0 .9cqw #000,0 0 1.4cqw #39b6ff}
 #fly .tile>b{background:none!important;text-shadow:0 0 .6cqw #000,0 0 1cqw #000,0 0 1.6cqw #39b6ff}
 </style>
-<link rel="stylesheet" href="skins.css?v=23b">
+<link rel="stylesheet" href="skins.css?v=23c">
 </head>
 <body>
 <main>
@@ -347,7 +347,7 @@ label.t{display:flex;gap:8px;align-items:center;font-size:15px;color:#c8dcef}
 <script src="extra.js?v=22e"></script>
 <script src="traduceri.js?v=22g"></script>
 <script src="date.js?v=22g"></script>
-<script src="ecrane.js?v=23a"></script>
+<script src="ecrane.js?v=23c"></script>
 <script src="calendar.js?v=23a"></script>
 <script src="nlu.js?v=22g"></script>
 <script>
@@ -622,7 +622,7 @@ function animateQuad(a,b,ms){
   });
 }
 // calendarul are nevoie de fereastră înaltă; fitWin o potrivește când se schimbă pagina într-o fereastră deschisă
-const tallWin=()=>curMod==='Calendar'||curMod==='Program';
+const tallWin=()=>curMod==='Calendar'||curMod==='Program'||curHead==='Meniu';
 function sizeWin(){const q=targetQuad();fly.style.width=q[1][0]-q[0][0]+'px';fly.style.height=q[2][1]-q[0][1]+'px';return q}
 function fitWin(){if(!flyFrom)return;const h=fly.offsetHeight,q=targetQuad();if(Math.abs(h-(q[2][1]-q[0][1]))<2)return;sizeWin();fly.style.transform=homography(fly.offsetWidth,fly.offsetHeight,q)}
 function targetQuad(){
@@ -689,7 +689,7 @@ async function doClose(){
   await animateQuad(targetQuad(),flyFrom,620);
   fly.classList.remove('on');flyFrom=null;curMod=null;curHead=null;shutting=false;renderPanels(cats[sel][0],curAg());
 }
-const settingsBody=()=>`${window.BYSkin?BYSkin.picker():''}<label><input type="checkbox" data-sync="snd" ${soundOn()?'checked':''}> Sunete</label><label><input type="checkbox" data-sync="handTap" ${useHand()?'checked':''}> Mânuța la atingere</label><label class="lb">Limba<select data-lang aria-label="Limba">${LANGS.map(l=>`<option value="${l}" ${l===getLang()?'selected':''} data-noi18n>${LANG_NAMES[l]}</option>`).join('')}</select></label>`+BP.settingsHtml()+'<p class="note" data-noi18n>Agenda Beside You 1.5</p>';
+const settingsBody=()=>`${window.BYSkin?BYSkin.picker():''}<label><input type="checkbox" data-sync="snd" ${soundOn()?'checked':''}> Sunete</label><label><input type="checkbox" data-sync="handTap" ${useHand()?'checked':''}> Mânuța la atingere</label><label class="lb">Limba<select data-lang aria-label="Limba">${LANGS.map(l=>`<option value="${l}" ${l===getLang()?'selected':''} data-noi18n>${LANG_NAMES[l]}</option>`).join('')}</select></label>`+BP.settingsHtml()+'<p class="note" data-noi18n>Agenda Beside You 1.6</p>';
 function openHeader(which,el){
   const q=quadOf(el);headNext=which;
   if(which==='Agendele mele'){
@@ -697,7 +697,7 @@ function openHeader(which,el){
     return openWindow(q,'Agendele mele','ic-emblema',body+BP.archivedHtml(),'bg-lab');}
   if(which==='Setări')return openWindow(q,'Setări','ic-setari',settingsBody(),'bg-chip2');
   if(which==='Notificări')return openWindow(q,'Notificări','ic-notificari',BP.notifHtml(),'bg-core');
-  if(which==='Meniu')return openWindow(q,'Meniu','ic-meniu','<div class="chips"><button type="button" data-open="Calendar">Calendar</button><button type="button" data-h="Agendele mele">Agendele mele</button><button type="button" data-h="Notificări">Notificări</button><button type="button" data-h="Setări">Setări</button><button type="button" data-h="Asistent vocal">Asistent vocal</button><button type="button" data-h="Căutare">Căutare</button><button type="button" data-h="Rezumatul zilei">Rezumatul zilei</button><button type="button" data-open="Rezumatul săptămânii">Rezumatul săptămânii</button><button type="button" data-open="Tablou central">Tablou central</button><button type="button" data-open="Calculator">Calculator</button><button type="button" data-home>∞ Acasă</button><button type="button" data-h="Setări">🌐 <span>Limba</span></button></div>','bg-neural');
+  if(which==='Meniu')return openWindow(q,'Meniu','ic-meniu',(window.BYSkin?BYSkin.picker():'')+'<div class="chips"><button type="button" data-open="Calendar">Calendar</button><button type="button" data-h="Agendele mele">Agendele mele</button><button type="button" data-h="Notificări">Notificări</button><button type="button" data-h="Setări">Setări</button><button type="button" data-h="Asistent vocal">Asistent vocal</button><button type="button" data-h="Căutare">Căutare</button><button type="button" data-h="Rezumatul zilei">Rezumatul zilei</button><button type="button" data-open="Rezumatul săptămânii">Rezumatul săptămânii</button><button type="button" data-open="Tablou central">Tablou central</button><button type="button" data-open="Calculator">Calculator</button><button type="button" data-home>∞ Acasă</button><button type="button" data-h="Setări">🌐 <span>Limba</span></button></div>','bg-neural');
   if(which==='Căutare')return openWindow(q,'Căutare','ic-cautare','<form class="mform" data-form="gsearch"><input name="q" placeholder="Caută în toate agendele (și fără diacritice)" aria-label="Caută"><button type="submit" class="mbtn">Caută</button></form><div data-results></div>','bg-circuit');
   if(which==='Rezumatul zilei')return openWindow(q,'Rezumatul zilei','ic-rezumat',daySummary(),'bg-core');
   if(which==='Asistent vocal')return openWindow(q,'Asistent vocal','ic-asistent',BYVoice.windowHtml(),'bg-brain');
@@ -931,7 +931,7 @@ window.BYCore={cats,agendas,get sel(){return sel},get act(){return act},get curM
 }
 </script>
 <script src="skins-pack.js?v=22f"></script>
-<script src="skins.js?v=23b"></script>
+<script src="skins.js?v=23c"></script>
 <script src="voice.js?v=23a"></script>
 </body>
 </html>

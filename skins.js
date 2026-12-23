@@ -275,7 +275,7 @@
   setInterval(() => { if (skin === 'gears' && !core.flyOpen) Cogs.nudge(); }, 1000 / 12);
 
   // ================= Biroul cu dosare
-  const SPINE = [[241, 232], [321, 590]], RIGHT = [[250, 232], [498, 203], [596, 548], [330, 592]];
+  const SPINE = [[241, 232], [321, 590]], RIGHT = [[238, 233], [498, 203], [596, 548], [319, 594]];
   const COLORS = ['#c0722a', '#24508f', '#8f2a3c', '#d19a35', '#c89238', '#1f4c90', '#7c1f38', '#c58f2f', '#84235a', '#c07f24', '#24508f', '#8f2a3c'];
   // locul gol din sertar cât e dosarul pe masă: [x, y, lățime, înălțime], făcute cu scripts/goluri-sertar.py
   const GAPS = [[150.8, 739.4, 349.0, 125.0], [120.0, 773.5, 359.0, 124.0], [97.9, 805.4, 370.0, 118.0], [79.9, 838.0, 375.5, 112.5], [65.6, 869.9, 380.0, 114.5], [49.1, 895.4, 388.0, 120.5], [29.6, 929.1, 397.0, 120.5], [7.9, 965.1, 404.0, 122.0], [0.0, 1001.5, 398.0, 123.0], [0.0, 1042.4, 383.0, 90.5]];
@@ -299,10 +299,9 @@
     p2.style.cssText = `left:${(x0 + dx) * kx}px;top:${(y0 + dy) * ky}px;width:${(x1 - x0) * kx}px;height:${(y1 - y0) * ky}px;background-size:${g.w * kx}px ${g.h * ky}px;background-position:${-x0 * kx}px ${-y0 * ky}px;clip-path:polygon(${[[63, 1149], [73, 1141], [197, 1160], [209, 1168], [207, 1211], [196, 1215], [74, 1195], [63, 1186]].map(([x, y]) => `${(x - x0) * kx}px ${(y - y0) * ky}px`)})`; root.append(p2);
     N.set = el('brass'); place(N.set, g.brass.map(([x, y]) => [x + dx, y + dy])); N.set.innerHTML = `<span>${L('Setări')}</span>`; N.set.onclick = () => { snd.thud(); core.openHeader('Setări', N.set); }; root.append(N.set); requestAnimationFrame(() => [N.brass, N.set].forEach(b => fit(b, .94)));
     hotspot([48, 1204, 230, 1272], 'Meniu', e => { snd.thud(); core.openHeader('Meniu', e); });
-    // zona de sus, ca la celelalte teme: Înapoi, Meniu, Notificări, Setări
-    const bar = el('dbar', '', 'div'), top = (c, h, name) => { const b = el('dtop ' + c, h); b.setAttribute('aria-label', L(name)); if (name !== 'Înapoi') b.onclick = () => { snd.thud(); core.openHeader(name, b); }; bar.append(b); return b; };
-    const pic = n => `<img src="img/ic-${n}.png" alt="" draggable="false">`, bk = top('l', `<b aria-hidden="true">‹</b><span>${L('Înapoi')}</span>`, 'Înapoi');
-    top('m', `${pic('meniu')}<span>${L('Meniu')}</span>`, 'Meniu'); top('n', pic('notificari'), 'Notificări'); top('r', `${pic('setari')}<span>${L('Setări')}</span>`, 'Setări'); root.append(bar);
+    // zona de sus: plăcuțele decupate din poza lui Catalin (scripts/butoane-birou.py). În română textul e cel din poză, în celelalte limbi se scrie peste plăcuța goală
+    const bar = el('dbar', '', 'div'), top = (c, pic, name, live) => { const b = el('dtop ' + c, live ? `<span>${esc(L(name))}</span>` : ''); b.style.backgroundImage = `url(${DIR}desk-btn-${pic}.webp)`; b.setAttribute('aria-label', L(name)); if (name !== 'Înapoi') b.onclick = () => { snd.thud(); core.openHeader(name, b); }; bar.append(b); if (live) requestAnimationFrame(() => { const t = b.firstChild; t.style.transform = ''; const k = t.clientWidth / t.scrollWidth; if (k < 1) { t.style.fontSize = Math.max(.62, k) * 100 + '%'; const q = t.clientWidth / t.scrollWidth; if (q < 1) { t.style.width = t.scrollWidth + 'px'; t.style.transform = `scaleX(${q})`; } } }); return b; };
+    const own = ro(), g0 = own ? '' : '-gol', bk = top('l', 'inapoi' + g0, 'Înapoi', !own); top('m', 'meniu', 'Meniu', true); top('n', 'clopot', 'Notificări'); top('r', 'setari' + g0, 'Setări', !own); root.append(bar);
     bk.onclick = async () => { snd.paper(); if (busy || stepBack()) return; const h = cid() === 'business' && ag().id === 'scentrique'; if (h) core.toast(L('Ești pe prima pagină')); else { going = true; try { await BF.goTo('business', 'scentrique'); } finally { going = false; } } };
     roller(N.tabs, [306, 1086, 366, 1122], drawTabs, DESK_ORDER);
   }

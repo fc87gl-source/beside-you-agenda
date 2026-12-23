@@ -60,7 +60,7 @@
 #skin .tab{font:700 calc(var(--u)*26)/1 Georgia,serif;color:#5a3505;text-shadow:0 1px 0 #ffe9a8}
 .df{display:flex;align-items:center;gap:0;padding:0 calc(var(--u)*18) 0 calc(var(--u)*30)!important;color:#120c0a}.df img{width:calc(var(--u)*30);height:84%;flex:none}.df span{flex:1;text-align:center;font-weight:700;font-size:calc(var(--u)*17.5);letter-spacing:-.03em;white-space:nowrap}
 .df.on{background:linear-gradient(#ffd76a55,#ffb93c77);box-shadow:0 0 calc(var(--u)*7) #ffc34dcc,inset 0 0 0 calc(var(--u)*1) #ffcf6e;border-radius:4px}
-.brass{color:#2a1a10}.brass span{font:700 calc(var(--u)*17)/1 "Playfair Display",serif;letter-spacing:.04em}
+.plate2{position:absolute;background-image:url(img/skins/desk.webp);pointer-events:none}.brass{color:#2a1a10}.brass span{font:700 calc(var(--u)*17)/1 "Playfair Display",serif;letter-spacing:.04em}
 .folder{position:absolute;left:0;top:0;transform-origin:0 0}.folder>div{position:absolute;inset:0;border-radius:4% 6% 6% 4%;background:linear-gradient(100deg,#0006 0 5%,#fff2 6% 7%,#0000 12% 80%,#0004),radial-gradient(120% 90% at 60% 15%,#fff5,#0000 60%),var(--fc,#c0722a);box-shadow:inset 0 0 0 calc(var(--u)*3) #0003,inset 0 0 calc(var(--u)*40) #0007,0 calc(var(--u)*8) calc(var(--u)*24) #000b}
 .folder>div::before{content:"";position:absolute;inset:4%;border:calc(var(--u)*1.4) dashed #ffd77acc;border-radius:3%}.folder>div::after{content:"";position:absolute;right:-5%;top:30%;width:6%;height:20%;background:linear-gradient(#ffd45a,#c98a1f);border-radius:0 6px 6px 0}
 .folder i{position:absolute;left:14%;right:14%;top:12%;height:27%;background:linear-gradient(#fbeee2,#ead8c8);border-radius:4px;box-shadow:0 1px 4px #0007;display:grid;place-items:center}.folder i img{width:40%;height:82%}
@@ -100,7 +100,7 @@
 .phone.sk-gears #fly::before{border-image:url(img/skins/frame-gears.webp) 150 fill/18cqw stretch}
 .phone.sk-gears #fly::after{display:none}
 .phone.sk-gears #fly h2{color:#ffe2a0}.phone.sk-gears #fly h2 img{height:14cqw}
-.phone.sk-gears #fly .mbtn,.phone.sk-gears #browse{border:.5cqw solid #c98a2b;background:linear-gradient(#8a5a1c,#3a2208 55%,#6b4314);color:#ffe9b8;border-radius:1.8cqw;box-shadow:inset 0 0 0 .3cqw #2a1805,0 .6cqw 1.6cqw #000}
+.phone.sk-gears #fly .mbtn,.phone.sk-gears #browse,.phone.sk-gears #back1{border:.5cqw solid #c98a2b;background:linear-gradient(#8a5a1c,#3a2208 55%,#6b4314);color:#ffe9b8;border-radius:1.8cqw;box-shadow:inset 0 0 0 .3cqw #2a1805,0 .6cqw 1.6cqw #000}
 .phone.sk-gears #fly .mlist li{background:linear-gradient(#0c1526,#070b14);border-color:#a8712a}.phone.sk-gears #fly .mform :is(input,select,textarea){border-color:#a8712a;background:#050a14}
 .phone.sk-gears #fly :is(td,th){border-color:#7a5120}.phone.sk-gears #fly th,.phone.sk-gears #fly h4{color:#ffc864}.phone.sk-gears #fly .chips button:not(.tile){border-color:#a8712a;background:#1a1006}
 /* pe birou fiecare modul e scris pe hârtia lui */
@@ -123,7 +123,7 @@
 .phone.sk-desk #fly[data-paper=bill] :is(td,th){font-size:3.4cqw}
 .phone.sk-desk #fly .mlist li{background:none;border:0;border-bottom:1px dashed #6b482055;border-radius:0;padding:.8cqw .4cqw}
 .phone.sk-desk #fly .mform :is(input,select,textarea){background:#fffc;color:#1d120a;border:0;border-bottom:.4cqw solid #8a5a1c;border-radius:.8cqw;font-family:"Open Sans",sans-serif;color-scheme:light}.phone.sk-desk #fly .mform ::placeholder{color:#6d5a49;opacity:1}
-.phone.sk-desk #fly .mbtn,.phone.sk-desk #browse,.phone.sk-desk #fly .chips button:not(.tile){border:.35cqw solid #5a3310;background:linear-gradient(#8a5528,#5b3212);color:#fff1d6;border-radius:1.6cqw;text-shadow:none;box-shadow:0 .5cqw 1.2cqw #0006;font-family:"Open Sans",sans-serif}
+.phone.sk-desk #fly .mbtn,.phone.sk-desk #browse,.phone.sk-desk #back1,.phone.sk-desk #fly .chips button:not(.tile){border:.35cqw solid #5a3310;background:linear-gradient(#8a5528,#5b3212);color:#fff1d6;border-radius:1.6cqw;text-shadow:none;box-shadow:0 .5cqw 1.2cqw #0006;font-family:"Open Sans",sans-serif}
 .phone.sk-desk #fly .x{border-color:#9b6a4a;color:#8a2a18}.phone.sk-desk #fly .big{color:#1d120a;text-shadow:none}.phone.sk-desk #fly .note{opacity:.85}.phone.sk-desk #fly :is(.up){color:#1c7a34}.phone.sk-desk #fly .dn{color:#b3261e}.phone.sk-desk #fly .gd{color:#8a5a00}
 .phone.sk-desk #fly :is(.lb,legend,.modpick legend,.icpick legend){color:#7b2a12}.phone.sk-desk #fly .srch button{color:#1d120a}.phone.sk-desk #fly .list li::before{background:#8a2a18;box-shadow:none}.phone.sk-desk #fly .wish{background:#c98a2b22;border-color:#c98a2b}.phone.sk-desk #fly .icb{background:#0c2b52}
 .phone.sk-desk #fly .soon{color:#8a5a00}.phone.sk-desk #fly .prog{background:#d9c7a6}

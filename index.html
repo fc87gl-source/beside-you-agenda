@@ -191,6 +191,10 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-rad
 #browse::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#bff3ff55 50%,transparent 70%);transform:translateX(-100%);animation:sheen 3.2s ease-in-out infinite}
 @keyframes sheen{60%,100%{transform:translateX(100%)}}
 #browse:hover{border-color:#ffcf6e;box-shadow:0 0 3cqw #ffb93c88,inset 0 0 2cqw #2fb8ff55}
+/* un pas înapoi, lângă butonul mare care închide fereastra */
+.fnav{display:flex;justify-content:center;align-items:center;gap:2.4cqw;flex:none}
+#back1{flex:none;min-height:44px;padding:1.2cqw 3.4cqw;border-radius:2.2cqw;border:1px solid #6fe3ff;color:#dff8ff;font:600 3.1cqw "Open Sans";cursor:pointer;background:linear-gradient(180deg,#0b3a6a99,#03122bcc);text-shadow:0 0 1cqw #39b6ff}
+#back1[hidden]{display:none}#back1:hover,#back1:focus-visible{border-color:#ffcf6e}
 #veil{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s;z-index:11}
 #veil.on{opacity:.55;pointer-events:auto}
 #fs{position:absolute;right:2%;bottom:.4%;font-size:2.1cqw;color:#9fc6e8;opacity:.85;padding:1cqw}
@@ -299,7 +303,7 @@ label.t{display:flex;gap:8px;align-items:center;font-size:15px;color:#c8dcef}
 .m3 span{background:none!important;text-shadow:0 0 .5cqw #000,0 0 .9cqw #000,0 0 1.4cqw #39b6ff}
 #fly .tile>b{background:none!important;text-shadow:0 0 .6cqw #000,0 0 1cqw #000,0 0 1.6cqw #39b6ff}
 </style>
-<link rel="stylesheet" href="skins.css?v=22f">
+<link rel="stylesheet" href="skins.css?v=23a">
 </head>
 <body>
 <main>
@@ -316,7 +320,7 @@ label.t{display:flex;gap:8px;align-items:center;font-size:15px;color:#c8dcef}
     <div id="mods"></div>
     <img id="hand" src="img/hand.png" alt="" draggable="false">
     <div id="veil"></div>
-    <div id="fly" role="dialog" aria-modal="true"><h2></h2><div class="body"></div><button type="button" id="browse"><span aria-hidden="true">◂</span> Înapoi la agendă</button></div>
+    <div id="fly" role="dialog" aria-modal="true"><h2></h2><div class="body"></div><div class="fnav"><button type="button" id="back1" hidden><span aria-hidden="true">‹</span> <span>Înapoi</span></button><button type="button" id="browse"><span aria-hidden="true">◂</span> Înapoi la agendă</button></div></div>
     <div id="toast"></div>
     <button type="button" id="fs">⤢ Ecran întreg</button>
     <div class="demo" id="demoTag">Date demonstrative</div>
@@ -343,8 +347,8 @@ label.t{display:flex;gap:8px;align-items:center;font-size:15px;color:#c8dcef}
 <script src="extra.js?v=22e"></script>
 <script src="traduceri.js?v=22g"></script>
 <script src="date.js?v=22g"></script>
-<script src="ecrane.js?v=22h"></script>
-<script src="calendar.js?v=22h"></script>
+<script src="ecrane.js?v=23a"></script>
+<script src="calendar.js?v=23a"></script>
 <script src="nlu.js?v=22g"></script>
 <script>
 {
@@ -626,7 +630,32 @@ function targetQuad(){
   return [[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
 }
 const bgs=['bg-chip2','bg-circuit','bg-core','bg-neural','bg-brain','bg-lab'];let bgi=0;
+// drumul prin ferestre: fiecare pagină părăsită se ține minte, ca „Înapoi” să meargă un singur pas
+let trail=[],carry=null,curHead=null,headNext=null,shutting=false;
+const fbody=fly.querySelector('.body'),FRESH={'Setări':()=>settingsBody(),'Notificări':()=>BP.notifHtml(),'Rezumatul zilei':()=>daySummary()};
+const shot=()=>({h2:fly.querySelector('h2').innerHTML,nodes:[...fbody.childNodes],top:fbody.scrollTop,mod:curMod,head:curHead,bg:fly.style.getPropertyValue('--bg'),ag:curAg().id});
+const calIn=()=>/^(?:Calendar|Program)$/.test(curMod||'')&&window.BYCal&&BYCal.inner();
+function navUI(){document.getElementById('back1').hidden=!(trail.length||calIn())}
+// înainte ca fereastra deschisă să-și schimbe pagina
+function leavePage(){if(flyFrom&&!shutting)trail.push(shot());curHead=null}
+// când drumul trece prin închiderea ferestrei: funcția întoarsă se cheamă chiar înainte de a deschide următoarea
+function carryTrail(){const k=flyFrom?[...trail,shot()]:[];return()=>{carry=k}}
+const typed=()=>[...fbody.querySelectorAll('input,textarea,select')].some(e=>e.type==='checkbox'||e.type==='radio'?e.checked!==e.defaultChecked:e.tagName==='SELECT'?[...e.options].some(o=>o.defaultSelected)&&!e.selectedOptions[0]?.defaultSelected:e.type!=='file'&&e.value!==e.defaultValue);
+async function goBack(){
+  if(!flyFrom||shutting)return;
+  if(calIn())return BYCal.back();
+  const p=trail.pop();if(!p)return closeWindow();
+  if(p.ag!==curAg().id){const f=findAg(p.ag);if(f){sel=cats.findIndex(c=>c[0]===f[0]);act[f[0]]=f[1];BYApp.refresh(true)}}
+  curMod=p.mod;curHead=p.head;fly.style.setProperty('--bg',p.bg);sfx.step();
+  fly.querySelector('h2').innerHTML=p.h2;fbody.replaceChildren(...p.nodes);
+  // datele se pot schimba între timp; ce ai început să scrii rămâne
+  if(!typed()){if(FRESH[p.head])fbody.innerHTML=FRESH[p.head]();else rerenderMod()}
+  fitWin();fbody.scrollTop=p.top;navUI();
+}
+document.getElementById('back1').addEventListener('click',e=>{e.stopPropagation();goBack()});
 async function openWindow(fromQuad,title,icon,bodyHtml,bg){
+  if(carry){trail=carry;carry=null}else if(flyFrom&&!shutting)trail.push(shot());else trail=[];
+  shutting=false;curHead=headNext;headNext=null;if(curHead)curMod=null;
   fly.style.setProperty('--bg',`url(img/${bg||bgs[bgi++%bgs.length]}.webp)`);sfx.open();
   sizeWin();
   fly.querySelector('h2').innerHTML=(icon?`<img src="img/${icon}.png" alt="">`:'')+esc(title);
@@ -651,16 +680,18 @@ function tileize(root){
     if(b.dataset.goto){const [ci,ai]=b.dataset.goto.split(':').map(Number);const a=agendas[cats[ci]?.[0]]?.[ai];if(a)ic=BX.iconHtml(a)}
     else{const n=b.dataset.open;if(IC[n])ic=`<img src="img/ic-${IC[n]}.png" alt="">`;else if(BX.has&&BX.has(n)){const m=BX.MOD&&BX.MOD[n];if(m&&m.icon)ic=`<img src="${BX.icSrc(m.icon)}" alt="">`}}
     if(!ic)return;b.classList.add('tile');b.innerHTML=ic+`<b>${b.innerHTML}</b>`;b.parentElement.classList.add('tiles')});requestAnimationFrame(mqAll)}
-new MutationObserver(()=>tileize(fly.querySelector('.body'))).observe(fly.querySelector('.body'),{childList:true,subtree:true});
-async function closeWindow(){
-  if(!flyFrom)return;
+new MutationObserver(()=>{tileize(fly.querySelector('.body'));navUI()}).observe(fly.querySelector('.body'),{childList:true,subtree:true});
+let shutP=null;
+function closeWindow(){return shutting?shutP:shutP=doClose()}
+async function doClose(){
+  if(!flyFrom)return;shutting=true;trail=[];
   veil.classList.remove('on');sfx.close();
   await animateQuad(targetQuad(),flyFrom,620);
-  fly.classList.remove('on');flyFrom=null;curMod=null;renderPanels(cats[sel][0],curAg());
+  fly.classList.remove('on');flyFrom=null;curMod=null;curHead=null;shutting=false;renderPanels(cats[sel][0],curAg());
 }
-const settingsBody=()=>`<label><input type="checkbox" data-sync="snd" ${soundOn()?'checked':''}> Sunete</label><label><input type="checkbox" data-sync="handTap" ${useHand()?'checked':''}> Mânuța la atingere</label><label class="lb">Limba<select data-lang aria-label="Limba">${LANGS.map(l=>`<option value="${l}" ${l===getLang()?'selected':''} data-noi18n>${LANG_NAMES[l]}</option>`).join('')}</select></label>${window.BYSkin?BYSkin.picker():''}`+BP.settingsHtml();
+const settingsBody=()=>`${window.BYSkin?BYSkin.picker():''}<label><input type="checkbox" data-sync="snd" ${soundOn()?'checked':''}> Sunete</label><label><input type="checkbox" data-sync="handTap" ${useHand()?'checked':''}> Mânuța la atingere</label><label class="lb">Limba<select data-lang aria-label="Limba">${LANGS.map(l=>`<option value="${l}" ${l===getLang()?'selected':''} data-noi18n>${LANG_NAMES[l]}</option>`).join('')}</select></label>`+BP.settingsHtml();
 function openHeader(which,el){
-  const q=quadOf(el);
+  const q=quadOf(el);headNext=which;
   if(which==='Agendele mele'){
     const body='<div class="chips"><button type="button" data-new class="mbtn">+ Creează agendă nouă</button></div><input class="minput" data-filter placeholder="Caută o agendă…" aria-label="Caută o agendă">'+cats.map(([id,name],ci)=>`<div data-grp><p style="margin:0"><b>${esc(name)}</b></p><div class="chips">${agendas[id].map((a,ai)=>`<button type="button" data-goto="${ci}:${ai}">${esc(a.name)}</button>`).join('')}</div></div>`).join('');
     return openWindow(q,'Agendele mele','ic-emblema',body+BP.archivedHtml(),'bg-lab');}
@@ -676,11 +707,11 @@ fly.addEventListener('click',async e=>{
   if(t.dataset.home!=null){await closeWindow();return goHome()}
   if(t.dataset.tpl!=null)return;
   if(t.dataset.sync){document.getElementById(t.dataset.sync).checked=t.checked;return}
-  if(t.dataset.new!=null){curMod=null;fitWin();fly.querySelector('h2').lastChild.textContent='Agendă nouă';fly.querySelector('.body').innerHTML=newAgForm();return}
+  if(t.dataset.new!=null){leavePage();curMod=null;fitWin();fly.querySelector('h2').lastChild.textContent='Agendă nouă';fly.querySelector('.body').innerHTML=newAgForm();return}
   const src=document.querySelector(`[data-hot="${t.dataset.h||''}"]`)||document.querySelector('[data-hot="Meniu"]');
-  await closeWindow();
+  const keep=carryTrail();await closeWindow();
   if(t.dataset.goto){const [ci,ai]=t.dataset.goto.split(':').map(Number);await goTo(cats[ci][0],agendas[cats[ci][0]][ai].id)}
-  if(t.dataset.h&&src)openHeader(t.dataset.h,src);
+  if(t.dataset.h&&src){keep();openHeader(t.dataset.h,src)}
   if(t.dataset.v)say[t.dataset.v]();
 });
 document.getElementById('browse').addEventListener('click',e=>{e.stopPropagation();closeWindow()});
@@ -716,7 +747,7 @@ fly.addEventListener('submit',e=>{const f=e.target.closest('form[data-form]');if
     const ci=cats.findIndex(c=>c[0]===v.cat);closeWindow().then(()=>goTo(v.cat,id));sfx.tick&&sfx.tick();return}
   sfx.tick&&sfx.tick();BY.submit(f,curAg(),rerenderMod,toast)});
 fly.addEventListener('click',e=>{const t=e.target.closest('[data-toggle],[data-del],[data-copyreport],[data-open]');if(!t)return;
-  if(t.dataset.open){const n=t.dataset.open;fly.querySelector('h2').lastChild.textContent=n;fly.querySelector('.body').innerHTML=modBody(n);fitWin();sfx.open();return}
+  if(t.dataset.open){const n=t.dataset.open;leavePage();fly.querySelector('h2').lastChild.textContent=n;fly.querySelector('.body').innerHTML=modBody(n);fitWin();sfx.open();return}
   const r=BY.click(t,curAg(),rerenderMod);if(r==='copied')toast('Raport copiat');});
 document.getElementById('fs').addEventListener('click',async e=>{e.stopPropagation();
   try{ if(document.fullscreenElement)await document.exitFullscreen(); else await document.documentElement.requestFullscreen({navigationUI:'hide'}); }
@@ -883,8 +914,8 @@ window.BYApp={cats,agendas,ALLMODS,IC,
   goTo:id=>goTo(Object.keys(agendas).find(c=>agendas[c].some(a=>a.id===id)),id),goHome,
   openHeader:(w,el)=>openHeader(w,el||document.querySelector(`[data-hot="${w}"]`)||document.querySelector('[data-hot="Meniu"]')),
   openSearch:async q=>{await openHeader('Căutare',document.querySelector('[data-hot="Meniu"]'));const f=fly.querySelector('form[data-form=gsearch]');if(f){f.q.value=q;f.requestSubmit()}},
-  openWindow,closeWindow,isOpen:()=>!!flyFrom,
-  openModule:async n=>{const sk=window.BYSkin&&BYSkin.active();if(!flyFrom&&sk&&await BYSkin.openModule(n))return;if(flyFrom){fly.querySelector('h2').lastChild.textContent=n;fly.querySelector('.body').innerHTML=modBody(n);fitWin();return}
+  openWindow,closeWindow,isOpen:()=>!!flyFrom,back:goBack,leavePage,carryTrail,
+  openModule:async n=>{const sk=window.BYSkin&&BYSkin.active();if(!flyFrom&&sk&&await BYSkin.openModule(n))return;if(flyFrom){if(curMod!==n)leavePage();fly.querySelector('h2').lastChild.textContent=n;fly.querySelector('.body').innerHTML=modBody(n);fitWin();return}
     if(sk){const w=phone.clientWidth,h=phone.clientHeight;return openWindow([[w*.4,h*.45],[w*.6,h*.45],[w*.6,h*.55],[w*.4,h*.55]],n,'ic-'+(IC[n]||'toate-modulele'),modBody(n))}
     const b=[...document.querySelectorAll('.m3')].find(x=>x.dataset.mod===n);if(b){await ringTo(+b.dataset.k);if(useHand())await point(b)}
     return openWindow(quadOf(b||document.querySelector('.card.active')||document.querySelector('[data-hot="Meniu"]')),n,'ic-'+(IC[n]||'toate-modulele'),modBody(n))},
@@ -900,7 +931,7 @@ window.BYCore={cats,agendas,get sel(){return sel},get act(){return act},get curM
 }
 </script>
 <script src="skins-pack.js?v=22f"></script>
-<script src="skins.js?v=22g"></script>
-<script src="voice.js?v=22g"></script>
+<script src="skins.js?v=23a"></script>
+<script src="voice.js?v=23a"></script>
 </body>
 </html>

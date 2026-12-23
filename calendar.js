@@ -101,7 +101,7 @@
     back: () => { const p = C.page; C.page = p?.form && p.id ? { ...p, form: 0 } : null; R(true); }, edit: () => { C.page.form = 1; R(true); }, dup: () => { const x = find(C.page); C.page = { form: 1, k: C.page.k, ag: C.page.ag, occ: C.page.occ, copy: { ...x, rep: '', until: '' } }; R(true); },
     done: () => { const p = C.page, x = find(p); D.setDone({ kind: 'tasks', ag: p.ag, id: p.id }, !x.done); C.page = null; R(true); toast(T(x.done ? 'Bifat' : 'Salvat'), true); },
     mv: ([n]) => moved(C.page, shift(C.page.occ || today(), +n)), del: () => { const p = C.page; scoped(p, sc => { D.cut(p.k, p.ag, p.id, p.occ, sc); C.page = null; R(true); toast(T('Șters'), true); }); },
-    sc: ([s]) => { const run = C.ask; C.ask = null; if (s) run(s); else R(true); }, go: async ([ag, m]) => { await app().closeWindow(); await app().goTo(ag); app().openModule(m); },
+    sc: ([s]) => { const run = C.ask; C.ask = null; if (s) run(s); else R(true); }, go: async ([ag, m]) => { const keep = app().carryTrail(); await app().closeWindow(); await app().goTo(ag); keep(); app().openModule(m); },
   };
   function step(n) { if (C.v === 'luna') { const x = new Date(+C.d.slice(0, 4), +C.d.slice(5, 7) - 1 + n, 1, 12), d = D.iso(x); C.d = d.slice(0, 7) === today().slice(0, 7) ? today() : d; } else C.d = shift(C.d, n * { zi: 1, sapt: 7, lista: 30 }[C.v]); R(); }
   const act = fn => { try { fn(); } catch (e) { if (C.ask) C.ask = null; toast(e.message); } };
@@ -123,7 +123,7 @@
   new MutationObserver(() => { if (!fly.classList.contains('on')) { C.page = C.ask = null; C.filt = false; } }).observe(fly, { attributes: true, attributeFilter: ['class'] });
   document.addEventListener('langchange', () => R());
 
-  window.BYCal = { state: C, items, open: async (o = {}) => { Object.assign(C, { page: null, ask: null }, o); await app().openModule('Calendar'); } };
+  window.BYCal = { state: C, items, inner: () => !!(C.page || C.ask), back: () => { if (C.ask) { C.ask = null; R(true); } else PC.back(); }, open: async (o = {}) => { Object.assign(C, { page: null, ask: null }, o); await app().openModule('Calendar'); } };
 
   const css = document.createElement('style'); css.textContent = `
 #fly{--cb:#06183acc;--cl:#1e5a96;--ct:#eaf6ff}.sk-gears #fly{--cb:#070b14e6;--cl:#a8712a}.sk-desk #fly{--cb:#fffaf0;--cl:#8a5a2b88;--ct:#2a1608}

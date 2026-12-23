@@ -101,7 +101,7 @@
 
   const X = {
     undo: () => { if (!D.undo()) return T('Nu am ce anula.'); if (app().mod()) app().rerender(); return T('Am anulat ultima modificare.'); },
-    browse: async () => { if (app().isOpen()) await app().closeWindow(); return T('Răsfoiește.'); }, back: async () => { await app().closeWindow(); return ''; }, home: async () => { await app().goHome(); return T('Suntem acasă.'); },
+    browse: async () => { if (app().isOpen()) await app().closeWindow(); return T('Răsfoiește.'); }, back: async () => { await app().back(); return ''; }, home: async () => { await app().goHome(); return T('Suntem acasă.'); },
     rename: s => { const n = cap((s.name || '').trim()).slice(0, 24); if (!n) return T('Cum vrei să mă cheme?'); cfg.name = n; cfg.variants = []; saveCfg(); return f('De acum mă cheamă {n}.', { n }); },
     drive: () => { setDrive(true); return T('Modul de condus e pornit. Vorbește, eu îți răspund cu voce.'); },
     skin: s => { const L = skins(); if (!L.length) return T('Încă nu sunt alte fețe de ales.'); const q = D.fold(s.q); const hit = L.find(x => q && (q.includes(D.fold(x.name)) || D.fold(x.name).includes(q) || q.includes(x.id))) || L.find(x => SK[x.id]?.test(q)); if (!hit) return choose(T('Care față?'), L.map(x => [x.id, T(x.name)]), id => { BYSkin.set(id); return T('Gata.'); }); BYSkin.set(hit.id); return f('Am pus fața {n}.', { n: T(hit.name) }); },

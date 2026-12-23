@@ -290,6 +290,10 @@
     g.drawer.forEach((q, i) => { const b = el('df'); place(b, q); b.onclick = () => pickCat(b.dataset.id); root.append(b); N.tabs.push(b); });
     N.folder = el('folder', '<div><i></i><b></b></div>', 'div'); N.folder.hidden = true; N.sheet = el('sheet', '', 'div'); N.sheet.hidden = true; N.air.append(N.folder, N.sheet); root.append(N.air);
     N.brass = el('brass'); place(N.brass, g.brass); N.brass.innerHTML = `<span>${L('Meniu')}</span>`; N.brass.onclick = () => { snd.thud(); core.openHeader('Meniu', N.brass); }; root.append(N.brass);
+    // a doua plăcuță de alamă, decupată din aceeași poză și mutată pe lățimea sertarului: Setări, de unde se schimbă fața
+    const dx = 155, dy = 23.5, [x0, y0, x1, y1] = [60, 1138, 211, 1216], p2 = el('plate2', '', 'i');
+    p2.style.cssText = `left:${(x0 + dx) * kx}px;top:${(y0 + dy) * ky}px;width:${(x1 - x0) * kx}px;height:${(y1 - y0) * ky}px;background-size:${g.w * kx}px ${g.h * ky}px;background-position:${-x0 * kx}px ${-y0 * ky}px;clip-path:polygon(${[[63, 1149], [73, 1141], [197, 1160], [209, 1168], [207, 1211], [196, 1215], [74, 1195], [63, 1186]].map(([x, y]) => `${(x - x0) * kx}px ${(y - y0) * ky}px`)})`; root.append(p2);
+    N.set = el('brass'); place(N.set, g.brass.map(([x, y]) => [x + dx, y + dy])); N.set.innerHTML = `<span>${L('Setări')}</span>`; N.set.onclick = () => { snd.thud(); core.openHeader('Setări', N.set); }; root.append(N.set); requestAnimationFrame(() => [N.brass, N.set].forEach(b => fit(b, .94)));
     hotspot([48, 1204, 230, 1272], 'Meniu', e => { snd.thud(); core.openHeader('Meniu', e); });
     roller(N.tabs, [306, 1086, 366, 1122], drawTabs, DESK_ORDER);
   }

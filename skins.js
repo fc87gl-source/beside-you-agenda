@@ -7,7 +7,8 @@
   // Numele fețelor se schimbă doar aici.
   const SKINS = [{ id: 'cyber', name: 'Cyber' }, { id: 'matrix', name: 'Matrix' }, { id: 'gears', name: 'Rotițe' }, { id: 'desk', name: 'Birou' }];
   const TXT = { // ro: en, de, fr, it, es, pt
-    'Fața aplicației': ['App look', 'Aussehen der App', "Apparence de l'app", "Aspetto dell'app", 'Aspecto de la app', 'Aparência da app'],
+    'Tema aplicației': ['App theme', 'Design der App', "Thème de l'app", "Tema dell'app", 'Tema de la app', 'Tema da app'],
+    'Ești pe prima pagină': ['You are on the first page', 'Du bist auf der ersten Seite', 'Tu es sur la première page', 'Sei nella prima pagina', 'Estás en la primera página', 'Estás na primeira página'],
     'Rotițe': ['Gears', 'Zahnräder', 'Engrenages', 'Ingranaggi', 'Engranajes', 'Engrenagens'],
     'Birou': ['Desk', 'Schreibtisch', 'Bureau', 'Scrivania', 'Escritorio', 'Secretária'],
     'Alte agende': ['Other agendas', 'Andere Agenden', 'Autres agendas', 'Altre agende', 'Otras agendas', 'Outras agendas'],
@@ -276,7 +277,9 @@
   // ================= Biroul cu dosare
   const SPINE = [[241, 232], [321, 590]], RIGHT = [[250, 232], [498, 203], [596, 548], [330, 592]];
   const COLORS = ['#c0722a', '#24508f', '#8f2a3c', '#d19a35', '#c89238', '#1f4c90', '#7c1f38', '#c58f2f', '#84235a', '#c07f24', '#24508f', '#8f2a3c'];
-  let N = {};
+  // locul gol din sertar cât e dosarul pe masă: [x, y, lățime, înălțime], făcute cu scripts/goluri-sertar.py
+  const GAPS = [[150.8, 739.4, 349.0, 125.0], [120.0, 773.5, 359.0, 124.0], [97.9, 805.4, 370.0, 118.0], [79.9, 838.0, 375.5, 112.5], [65.6, 869.9, 380.0, 114.5], [49.1, 895.4, 388.0, 120.5], [29.6, 929.1, 397.0, 120.5], [7.9, 965.1, 404.0, 122.0], [0.0, 1001.5, 398.0, 123.0], [0.0, 1042.4, 383.0, 90.5]];
+  let N = {}, past = [], seen = null, going = false; // past: agendele prin care ai trecut pe Birou, pentru „Înapoi”
   function buildDesk(g) {
     N = { rows: [], tiles: [], tabs: [] };
     N.air = el('air', '', 'div'); N.book = el('book', '', 'div'); N.L = el('half l', `<img src="${DIR}book-l.webp" alt="" draggable="false">`, 'div'); N.R = el('half r', `<img src="${DIR}book-r.webp" alt="" draggable="false">`, 'div');
@@ -287,6 +290,7 @@
     g.tiles.forEach((q, i) => { const b = el('dm'); place(b, q); N.R.append(b); N.tiles.push(b); });
     N.next = el('sh tab', '›'); N.next.setAttribute('aria-label', 'Pagina următoare'); N.next.style.cssText = `left:${540 * kx}px;top:${386 * ky}px;width:${36 * kx}px;height:${66 * ky}px`; N.next.onclick = () => flip(1); N.R.append(N.next);
     N.prev = el('sh tab', '‹'); N.prev.setAttribute('aria-label', 'Pagina anterioară'); N.prev.style.cssText = `left:${38 * kx}px;top:${350 * ky}px;width:${36 * kx}px;height:${74 * ky}px`; N.prev.onclick = () => flip(-1); N.L.append(N.prev);
+    N.gaps = GAPS.map(([x, y, w, h], i) => { const e = el('gap', '', 'i'); e.style.cssText = `left:${x * kx}px;top:${y * ky}px;width:${w * kx}px;height:${h * ky}px;background-image:url(${DIR}desk-gap${i}.webp)`; root.append(e); return e; });
     g.drawer.forEach((q, i) => { const b = el('df'); place(b, q); b.onclick = () => pickCat(b.dataset.id); root.append(b); N.tabs.push(b); });
     N.folder = el('folder', '<div><i></i><b></b></div>', 'div'); N.folder.hidden = true; N.sheet = el('sheet', '', 'div'); N.sheet.hidden = true; N.air.append(N.folder, N.sheet); root.append(N.air);
     N.brass = el('brass'); place(N.brass, g.brass); N.brass.innerHTML = `<span>${L('Meniu')}</span>`; N.brass.onclick = () => { snd.thud(); core.openHeader('Meniu', N.brass); }; root.append(N.brass);
@@ -295,10 +299,21 @@
     p2.style.cssText = `left:${(x0 + dx) * kx}px;top:${(y0 + dy) * ky}px;width:${(x1 - x0) * kx}px;height:${(y1 - y0) * ky}px;background-size:${g.w * kx}px ${g.h * ky}px;background-position:${-x0 * kx}px ${-y0 * ky}px;clip-path:polygon(${[[63, 1149], [73, 1141], [197, 1160], [209, 1168], [207, 1211], [196, 1215], [74, 1195], [63, 1186]].map(([x, y]) => `${(x - x0) * kx}px ${(y - y0) * ky}px`)})`; root.append(p2);
     N.set = el('brass'); place(N.set, g.brass.map(([x, y]) => [x + dx, y + dy])); N.set.innerHTML = `<span>${L('Setări')}</span>`; N.set.onclick = () => { snd.thud(); core.openHeader('Setări', N.set); }; root.append(N.set); requestAnimationFrame(() => [N.brass, N.set].forEach(b => fit(b, .94)));
     hotspot([48, 1204, 230, 1272], 'Meniu', e => { snd.thud(); core.openHeader('Meniu', e); });
+    const bk = el('dtop l', `<b aria-hidden="true">‹</b><span>${L('Înapoi')}</span>`), st = el('dtop r', `<img src="img/ic-setari.png" alt="" draggable="false"><span>${L('Setări')}</span>`);
+    bk.onclick = async () => { snd.paper(); if (busy || stepBack()) return; const h = cid() === 'business' && ag().id === 'scentrique'; if (h) core.toast(L('Ești pe prima pagină')); else { going = true; try { await BF.goTo('business', 'scentrique'); } finally { going = false; } } };
+    st.onclick = () => { snd.thud(); core.openHeader('Setări', st); }; root.append(bk, st);
     roller(N.tabs, [306, 1086, 366, 1122], drawTabs, DESK_ORDER);
   }
-  function drawTabs() { N.tabs.forEach((b, k) => { const id = DESK_ORDER[k + catOff]; b.dataset.id = id; b.classList.toggle('on', id === cid()); b.setAttribute('aria-pressed', id === cid()); b.innerHTML = `${catIcon(id)}<span>${esc(catName(id))}</span>`; }); }
+  // un pas înapoi pe Birou: agenda deschisă înainte; false dacă nu mai e niciuna
+  function stepBack() {
+    if (skin !== 'desk' || core.flyOpen) return false; if (busy) return true;
+    let p; while ((p = past.pop()) && !core.agendas[p[0]]?.some(a => a.id === p[1])); if (!p) return false;
+    going = true; deskCat(p[0], core.agendas[p[0]].findIndex(a => a.id === p[1])).finally(() => { going = false; }); return true;
+  }
+  const takeOut = id => { N.out = id; drawTabs(); };
+  function drawTabs() { N.tabs.forEach((b, k) => { const id = DESK_ORDER[k + catOff], out = id === N.out; b.classList.toggle('gone', out); N.gaps[k].classList.toggle('on', out); b.dataset.id = id; b.classList.toggle('on', id === cid()); b.setAttribute('aria-pressed', id === cid()); b.innerHTML = `${catIcon(id)}<span>${esc(catName(id))}</span>`; }); }
   function drawDesk() {
+    const at = [cid(), ag().id]; if (seen && seen.join() !== at.join() && !going) { past.push(seen); if (past.length > 40) past.shift(); } seen = at; if (!busy) N.out = cid();
     const n = N.tabs.length, i = DESK_ORDER.indexOf(cid()); if (i < catOff) catOff = i; if (i >= catOff + n) catOff = i - n + 1; drawTabs(); roller.sync && roller.sync();
     N.title.innerHTML = `${catIcon(cid())}<span>${esc(catName(cid()))}</span>`; requestAnimationFrame(() => fit(N.title, .59));
     const l = list(), a = ai(), many = l.length > 5, st = many ? Math.max(0, Math.min(l.length - 4, a - 3)) : 0;
@@ -319,8 +334,8 @@
   const setFolder = q => { const w = 300 * kx, h = 400 * kx; N.folder.style.width = w + 'px'; N.folder.style.height = h + 'px'; N.folder.style.transform = homography(w, h, q); };
   function dress(id) { N.folder.style.setProperty('--fc', COLORS[DESK_ORDER.indexOf(id)]); N.folder.querySelector('i').innerHTML = catIcon(id); N.folder.querySelector('b').textContent = window.t ? t(catName(id)) : catName(id); }
   // locul dosarului în sertar: în spatele etichetei lui, ținut de pereții sertarului
-  function slot(id) { const k = Math.max(0, Math.min(N.tabs.length - 1, DESK_ORDER.indexOf(id) - catOff)), q = GEO.desk.drawer[k], H = 190; return { q, up: px([[q[0][0], q[0][1] - H], [q[1][0], q[1][1] - H], [q[1][0], q[1][1]], [q[0][0], q[0][1]]]), down: px([q[0], q[1], [q[1][0], q[1][1] + H], [q[0][0], q[0][1] + H]]) }; }
-  const clipAt = s => { const [a, b] = s.q, W = GEO.desk.w, m = (b[1] - a[1]) / (b[0] - a[0]), y = x => (a[1] + (x - a[0]) * m) * ky; N.air.style.clipPath = `polygon(0 0,100% 0,100% ${y(W)}px,0 ${y(0)}px)`; };
+  function slot(id) { const k = Math.max(0, Math.min(N.tabs.length - 1, DESK_ORDER.indexOf(id) - catOff)), [A, B, C, D] = GEO.desk.drawer[k], m = (B[1] - A[1]) / (B[0] - A[0]), q = [[A[0] - 58, A[1] - 58 * m], [B[0] + 72, B[1] + 72 * m], [C[0] + 72, C[1] + 72 * m], [D[0] - 58, D[1] - 58 * m]], H = 190; /* cât tot dosarul, nu doar eticheta */ return { q, up: px([[q[0][0], q[0][1] - H], [q[1][0], q[1][1] - H], [q[1][0], q[1][1]], [q[0][0], q[0][1]]]), down: px([q[0], q[1], [q[1][0], q[1][1] + H], [q[0][0], q[0][1] + H]]) }; }
+  const clipAt = s => { const [, , b, a] = s.q, W = GEO.desk.w, m = (b[1] - a[1]) / (b[0] - a[0]), y = x => (a[1] + (x - a[0]) * m) * ky; N.air.style.clipPath = `polygon(0 0,100% 0,100% ${y(W)}px,0 ${y(0)}px)`; };
   const hinge = (e, deg) => { const [[x0, y0], [x1, y1]] = px(SPINE), n = Math.hypot(x1 - x0, y1 - y0); e.style.transformOrigin = `${x0}px ${y0}px`; e.style.transform = `perspective(${phone.clientWidth * 3}px) rotate3d(${(x1 - x0) / n},${(y1 - y0) / n},0,${deg}deg)`; };
   async function closeBook(id) {
     dress(id); snd.flap(); await anim(260, t => hinge(N.L, 90 * t)); N.L.style.visibility = 'hidden';
@@ -330,10 +345,10 @@
   // pe drum dosarul e ridicat spre tine: mai mare, drept, apoi se așază pe birou
   const lifted = (cx, cy, w) => px([[cx - w / 2, cy - w * .64], [cx + w / 2, cy - w * .66], [cx + w / 2, cy + w * .62], [cx - w / 2, cy + w * .64]]);
   const path = (a, m, b, t) => mixQ(mixQ(a, m, t), mixQ(m, b, t), t);
-  async function storeFolder(id) { const s = slot(id), q = px(RIGHT); snd.slide(); N.folder.classList.add('up'); await anim(560, t => setFolder(path(q, lifted(330, 420, 330), s.up, t))); clipAt(s); N.folder.classList.remove('up'); await anim(380, t => setFolder(mixQ(s.up, s.down, t))); N.folder.hidden = true; snd.thud(); drawer(); }
+  async function storeFolder(id) { const s = slot(id), q = px(RIGHT); snd.slide(); N.folder.classList.add('up'); await anim(560, t => setFolder(path(q, lifted(330, 420, 330), s.up, t))); clipAt(s); N.folder.classList.remove('up'); await anim(380, t => setFolder(mixQ(s.up, s.down, t))); takeOut(null); N.folder.hidden = true; snd.thud(); drawer(); }
   async function pullFolder(id) {
     const s = slot(id), q = px(RIGHT), tab = N.tabs.find(b => b.dataset.id === id); dress(id); tab && tab.classList.add('lift'); await wait(calm() ? 0 : 120);
-    clipAt(s); setFolder(s.down); N.folder.hidden = false; snd.slide(); await anim(620, t => setFolder(mixQ(s.down, s.up, t))); N.air.style.clipPath = ''; N.folder.classList.add('up'); tab && tab.classList.remove('lift');
+    clipAt(s); setFolder(s.down); N.folder.hidden = false; takeOut(id); snd.slide(); await anim(620, t => setFolder(mixQ(s.down, s.up, t))); N.air.style.clipPath = ''; N.folder.classList.add('up'); tab && tab.classList.remove('lift');
     await anim(760, t => setFolder(path(s.up, lifted(330, 470, 400), q, t))); N.folder.classList.remove('up'); snd.thud(); await wait(calm() ? 0 : 160);
   }
   // o pagină: foaia iese din dosar, în spatele paginii din dreapta, apoi vine spre tine; la închidere intră la loc
@@ -359,7 +374,7 @@
     try {
       const old = cid(); await closeBook(old); await storeFolder(old);
       core.set(ci, a); page = 0; drawDesk(); await wait(calm() ? 0 : 40); await pullFolder(id); await openBook();
-    } finally { N.air.style.clipPath = ''; N.folder.hidden = true; N.L.style.visibility = N.R.style.visibility = ''; N.L.style.transform = ''; root.classList.remove('moving'); busy = false; }
+    } finally { N.air.style.clipPath = ''; N.folder.hidden = true; N.L.style.visibility = N.R.style.visibility = ''; N.L.style.transform = ''; root.classList.remove('moving'); busy = false; takeOut(cid()); }
   }
 
   // ================= bila de voce: microfon auriu când asculți, undă violet când vorbește agenda
@@ -391,7 +406,7 @@
     fly.querySelectorAll('[data-skin]').forEach(b => b.setAttribute('aria-pressed', b.dataset.skin === id)); if (!quiet) { if (id === 'gears') { Cogs.spin(160); } else if (id === 'desk') { snd.flap(); } else { snd.beam(); pulse(); } }
     return true;
   }
-  const picker = () => `<p class="lb" data-noi18n>${L('Fața aplicației')}</p><div class="skpick" data-noi18n>${SKINS.map(s => `<button type="button" data-skin="${s.id}" aria-pressed="${s.id === skin}"><img src="${DIR}${s.id}-thumb.webp" alt=""><b>${esc(L(s.name))}</b></button>`).join('')}</div>`;
+  const picker = () => `<p class="lb" data-noi18n>${L('Tema aplicației')}</p><div class="skpick" data-noi18n>${SKINS.map(s => `<button type="button" data-skin="${s.id}" aria-pressed="${s.id === skin}"><img src="${DIR}${s.id}-thumb.webp" alt=""><b>${esc(L(s.name))}</b></button>`).join('')}</div>`;
   fly.addEventListener('click', e => { const b = e.target.closest('[data-skin]'); if (b) set(b.dataset.skin); });
 
   root = document.createElement('div'); root.id = 'skin'; phone.insertBefore(root, document.getElementById('hand'));
@@ -409,7 +424,7 @@
   document.fonts && document.fonts.ready.then(() => { if (skin !== 'cyber') build(); });
 
   window.BYSkin = window.BF = {
-    list: () => SKINS.map(s => ({ ...s })), get: () => skin, set, picker, active: () => skin !== 'cyber',
+    list: () => SKINS.map(s => ({ ...s })), get: () => skin, set, picker, active: () => skin !== 'cyber', back: () => stepBack(),
     async goTo(catId, agId) { const i = core.agendas[catId].findIndex(a => a.id === agId); if (cid() !== catId) await pickCat(catId, Math.max(0, i)); else if (i >= 0 && i !== ai()) { if (skin === 'desk') await deskCat(catId, i); else { choose(); core.set(core.sel, i); refresh(true); } } core.toast(/^agenda/i.test(ag().name) ? ag().name : 'Agenda ' + ag().name); },
     async openModule(name) { if (skin === 'cyber') return false; const k = mods.indexOf(name); if (k < 0) return false; if (skin === 'desk') { if (Math.floor(k / 8) !== page) { page = Math.floor(k / 8); drawDesk(); } const b = N.tiles[k % 8]; snd.paper(); flash(b); await openMod(b, name); } else await pickMod(k); return true; },
     spin: d => Cogs.spin(d), _cogs: Cogs,

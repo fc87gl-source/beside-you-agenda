@@ -303,7 +303,7 @@ label.t{display:flex;gap:8px;align-items:center;font-size:15px;color:#c8dcef}
 .m3 span{background:none!important;text-shadow:0 0 .5cqw #000,0 0 .9cqw #000,0 0 1.4cqw #39b6ff}
 #fly .tile>b{background:none!important;text-shadow:0 0 .6cqw #000,0 0 1cqw #000,0 0 1.6cqw #39b6ff}
 </style>
-<link rel="stylesheet" href="skins.css?v=23a">
+<link rel="stylesheet" href="skins.css?v=23b">
 </head>
 <body>
 <main>
@@ -689,7 +689,7 @@ async function doClose(){
   await animateQuad(targetQuad(),flyFrom,620);
   fly.classList.remove('on');flyFrom=null;curMod=null;curHead=null;shutting=false;renderPanels(cats[sel][0],curAg());
 }
-const settingsBody=()=>`${window.BYSkin?BYSkin.picker():''}<label><input type="checkbox" data-sync="snd" ${soundOn()?'checked':''}> Sunete</label><label><input type="checkbox" data-sync="handTap" ${useHand()?'checked':''}> Mânuța la atingere</label><label class="lb">Limba<select data-lang aria-label="Limba">${LANGS.map(l=>`<option value="${l}" ${l===getLang()?'selected':''} data-noi18n>${LANG_NAMES[l]}</option>`).join('')}</select></label>`+BP.settingsHtml();
+const settingsBody=()=>`${window.BYSkin?BYSkin.picker():''}<label><input type="checkbox" data-sync="snd" ${soundOn()?'checked':''}> Sunete</label><label><input type="checkbox" data-sync="handTap" ${useHand()?'checked':''}> Mânuța la atingere</label><label class="lb">Limba<select data-lang aria-label="Limba">${LANGS.map(l=>`<option value="${l}" ${l===getLang()?'selected':''} data-noi18n>${LANG_NAMES[l]}</option>`).join('')}</select></label>`+BP.settingsHtml()+'<p class="note" data-noi18n>Agenda Beside You 1.5</p>';
 function openHeader(which,el){
   const q=quadOf(el);headNext=which;
   if(which==='Agendele mele'){
@@ -931,7 +931,7 @@ window.BYCore={cats,agendas,get sel(){return sel},get act(){return act},get curM
 }
 </script>
 <script src="skins-pack.js?v=22f"></script>
-<script src="skins.js?v=23a"></script>
+<script src="skins.js?v=23b"></script>
 <script src="voice.js?v=23a"></script>
 </body>
 </html>
